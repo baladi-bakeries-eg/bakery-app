@@ -1,8 +1,15 @@
-const C='bakery-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest'])));self.skipWaiting()});
+const C='bakery-v3';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest'])).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  if(u.origin!==location.origin||e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)));
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const u=new URL(req.url);
+  if(u.origin!==location.origin)return;
+  const isDoc=req.mode==='navigate'||req.destination==='document';
+  if(isDoc){
+    e.respondWith(fetch(req,{cache:'reload'}).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(req,cp)).catch(()=>{});return r}).catch(()=>caches.match(req).then(m=>m||caches.match('./'))));
+    return;
+  }
+  e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(req,cp)).catch(()=>{});return r}).catch(()=>caches.match(req)));
 });
