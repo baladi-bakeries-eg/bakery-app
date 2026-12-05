@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a4b12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAE6klEQVR4nO3dMZLTQBCF4YHiBJtxAm6wRUa0EYScirMQkhGRUdyAE3ANgqlSTVmyLemNt1/P/F8Mslf+3Y28hfzm2+enApz1NvoJIDcCgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEjeRT8BC58+vT/xt379+tf9maQzXUDnWtl/qNmqmiKgjtEceqwZYho2oEPRfHh+OfEQf//83P8cRo3pzbfPT9HPoae73ZxrZb+7VQ1W0iAB3e7m0dFcczumMUpKH9C1dKKiueZaTNkzShzQZjpu3axtlpQ3o5QBJU2nNUxGyQJap5Orm7V1SbkyyvSrjIt6Pjy/XKvn94/vXR6xy3FuH2T9U7zmp1a6HBNonc7tP9++Zh+/fD39uF2Os/8gF9MoxShKMIGUehSvMH4uZBxF1p9EH01nTRk/3Y+z5yD1Z1xGUT0DzqPIdwLp9eSVaBSZTqD2lB1KJ+/+urAeRZ5zyHECna7nQrr9tdb++J5zyC6gXvUowsdPy7whr4DEenq9Zq3A8bNwbsgooL6zp9f+MmHbkEtADpurstpfLc+GLALqUs+o+6tl2JBFQItes2ew/dVy+zwsPqDlneRwamz3V2s5UQ5DKDigXqdghv21Kbyh+AlUdRw/XX5tftqjx0/lMK2ryICsltcF//FjsshcJpDidd702BQW0IPGzwz7a+EwhEaYQN357y8fMQF1fMewv6qoIRQ8gdhfovDrD1bYJfbXIbkD8pkc027SgIDcrr88D7Jf7LVY7gmEcIkD8lk90+6vkjqgls/qmeefz5Xpf+vZY3mplAHgc5CkRphAPpNjtvFTxggIgQgIEgKChIAgCQhouUnA3VsqY4/lNIbcfYEJBAkBQRIcEFtMFH4CYwLyvFdSalGnlBUGSVhAXIvpYq+/KiYQJJEBMYQUDuOn+EwgGjrE53QFB8TlmCj8BMZPIBbZUSbLq4oPqEVDd7mdIouA2neS2wmy0p4ch/FTTAIqNLSDYT3FJ6BCQzd51lOsAio0dIVtPcUtoEJDK871FMOACg01zOspzt+ZOvMXzpU835/qOIGqi1M21SjKUk9xnkCLqUZRonQq3wm0mGcUpaunpJhAi4FHUcZ0qkwBla2bcGXPaD1QE9VT0gVUbd7LLVdJm4s4VzpVyoCqpBkNk06VOKDq2p0l3Uq69m//vOlU6QOqbt+gNCqm2xeM2dOpBglocfdWt4+O6e6nDGN0sxgtoMWhmyafq+rQJ1KDdbMYNqBW1BeRjBpNK/FdWvdrX8hHxzRDNK0pAmptvsDnqpqtlU3TBbSJFE5L8MtUOCMgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKC5D+WxsvehNCnFgAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAE6klEQVR4nO3dMZLTQBCF4YHiBJtxAm6wRUa0EYScirMQkhGRUdyAE3ANgqlSTVmyLemNt1/P/F8Mslf+3Y28hfzm2+enApz1NvoJIDcCgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEjeRT8BC58+vT/xt379+tf9maQzXUDnWtl/qNmqmiKgjtEceqwZYho2oEPRfHh+OfEQf//83P8cRo3pzbfPT9HPoae73ZxrZb+7VQ1W0iAB3e7m0dFcczumMUpKH9C1dKKiueZaTNkzShzQZjpu3axtlpQ3o5QBJU2nNUxGyQJap5Orm7V1SbkyyvSrjIt6Pjy/XKvn94/vXR6xy3FuH2T9U7zmp1a6HBNonc7tP9++Zh+/fD39uF2Os/8gF9MoxShKMIGUehSvMH4uZBxF1p9EH01nTRk/3Y+z5yD1Z1xGUT0DzqPIdwLp9eSVaBSZTqD2lB1KJ+/+urAeRZ5zyHECna7nQrr9tdb++J5zyC6gXvUowsdPy7whr4DEenq9Zq3A8bNwbsgooL6zp9f+MmHbkEtADpurstpfLc+GLALqUs+o+6tl2JBFQItes2ew/dVy+zwsPqDlneRwamz3V2s5UQ5DKDigXqdghv21Kbyh+AlUdRw/XX5tftqjx0/lMK2ryICsltcF//FjsshcJpDidd702BQW0IPGzwz7a+EwhEaYQN357y8fMQF1fMewv6qoIRQ8gdhfovDrD1bYJfbXIbkD8pkc027SgIDcrr88D7Jf7LVY7gmEcIkD8lk90+6vkjqgls/qmeefz5Xpf+vZY3mplAHgc5CkRphAPpNjtvFTxggIgQgIEgKChIAgCQhouUnA3VsqY4/lNIbcfYEJBAkBQRIcEFtMFH4CYwLyvFdSalGnlBUGSVhAXIvpYq+/KiYQJJEBMYQUDuOn+EwgGjrE53QFB8TlmCj8BMZPIBbZUSbLq4oPqEVDd7mdIouA2neS2wmy0p4ch/FTTAIqNLSDYT3FJ6BCQzd51lOsAio0dIVtPcUtoEJDK871FMOACg01zOspzt+ZOvMXzpU835/qOIGqi1M21SjKUk9xnkCLqUZRonQq3wm0mGcUpaunpJhAi4FHUcZ0qkwBla2bcGXPaD1QE9VT0gVUbd7LLVdJm4s4VzpVyoCqpBkNk06VOKDq2p0l3Uq69m//vOlU6QOqbt+gNCqm2xeM2dOpBglocfdWt4+O6e6nDGN0sxgtoMWhmyafq+rQJ1KDdbMYNqBW1BeRjBpNK/FdWvdrX8hHxzRDNK0pAmptvsDnqpqtlU3TBbSJFE5L8MtUOCMgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKC5D+WxsvehNCnFgAAAABJRU5ErkJggg==">
+<title>إدارة المخابز البلدية</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#fbf5ea;color:#2b1d0e;font-size:18px}
+header{background:#8a4b12;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1}
+header button{background:transparent;border:0;color:#fff;font-size:15px;padding:6px}
+main{padding:12px;max-width:640px;margin:0 auto;padding-bottom:80px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:2px solid #d9c3a0;border-radius:12px;background:#fff;color:inherit}
+textarea{min-height:160px}
+button.big{width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:14px;background:#8a4b12;color:#fff;margin-top:10px}
+button.alt{background:#fff;color:#8a4b12;border:2px solid #8a4b12}
+button.danger{background:#fff;color:#b3261e;border:2px solid #b3261e}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.sizes button{font:inherit;padding:12px 4px;border-radius:12px;border:2px solid #d9c3a0;background:#fff}
+.sizes button.on{background:#8a4b12;color:#fff;border-color:#8a4b12}
+.sizes small{display:block;font-size:12px;opacity:.8}
+.item{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:14px;margin:8px 0;box-shadow:0 1px 3px #0002}
+.item b{font-weight:600}.item span{background:#f1e2c6;border-radius:10px;padding:2px 10px;font-size:15px}
+.muted{color:#7a6446;font-size:15px}
+.card-head{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.card-head h2{margin:0 0 4px}
+.month{background:#fff;border-radius:14px;margin:10px 0;overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:14px;font-weight:700}
+.mh.cur{background:#f6e3bf}
+.mb{padding:0 12px 12px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.d{font:inherit;padding:12px 0;border-radius:10px;border:2px solid #d9c3a0;background:#fff;text-align:center}
+.d.on{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.d.today{outline:3px solid #8a4b12}
+.ration{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #d9c3a0;font:inherit;width:100%;background:#fff}
+.ration.on{background:#1565c0;color:#fff;border-color:#1565c0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2b1d0e;color:#fff;padding:10px 18px;border-radius:20px;font-size:15px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+label{display:block;margin:12px 0 4px;font-weight:600}
+.back{background:none;border:0;color:#8a4b12;font:inherit;font-weight:700;padding:8px 0}
+</style>
+</head>
+<body>
+<header><h1>🍞 إدارة المخابز البلدية</h1><button id="syncb" style="display:none"></button><button id="logout" style="display:none">خروج</button></header>
+<main id="app"></main>
+<div id="toast"></div>
+<script>
+const SB='https://mzgouzpcbkrzwlfglaki.supabase.co';
+const KEY='sb_publishable_yLGXdYCzpbYrQ_SJz0e56Q_yY29pOwU';
+const EMAIL='staff@baladi-bakeries.app';
+const $=s=>document.querySelector(s), app=$('#app');
+let session=JSON.parse(localStorage.getItem('sess')||'null');
+let cards=JSON.parse(localStorage.getItem('cards')||'[]');
+let sizeFilter=0, q='', year=new Date().getFullYear();
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const op=()=>localStorage.getItem('op')||'';
+const price=n=>n<=4?50:50+(n-4)*25;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+async function refresh(){
+  const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+  if(!r.ok){logout();throw new Error('auth')}
+  session=await r.json();localStorage.setItem('sess',JSON.stringify(session));
+}
+async function api(path,opt={},retry=true){
+  const h={apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',...(opt.headers||{})};
+  const r=await fetch(SB+'/rest/v1/'+path,{...opt,headers:h});
+  if(r.status===401&&retry){await refresh();return api(path,opt,false)}
+  if(!r.ok){throw new Error(await r.text())}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+function logout(){localStorage.removeItem('sess');session=null;render()}
+$('#logout').onclick=logout;
+async function loadCards(){
+  let all=[],from=0;
+  for(;;){
+    const part=await api('cards?select=id,name,size&order=name&limit=1000&offset='+from);
+    all=all.concat(part);if(part.length<1000)break;from+=1000;
+  }
+  cards=all.map(c=>({...c,n:norm(c.name)}));
+  localStorage.setItem('cards',JSON.stringify(cards));
+}
+function render(){
+  $('#logout').style.display=session?'':'none';
+  if(!session)return loginView();
+  homeView();
+}
+function loginView(){
+  app.innerHTML=`<h2>دخول</h2><label>اسمك (عشان نعرف مين سجّل)</label><input id="who" value="${esc(op())}"><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password"><button class="big" id="go">دخول</button><p class="muted" id="err"></p>`;
+  const go=async()=>{
+    if(!$('#who').value.trim()){$('#err').textContent='اكتب اسمك';return}
+    localStorage.setItem('op',$('#who').value.trim());
+    $('#err').textContent='جاري الدخول...';
+    try{
+      const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:EMAIL,password:$('#pw').value.trim()})});
+      if(!r.ok){$('#err').textContent='كلمة السر غلط';return}
+      session=await r.json();localStorage.setItem('sess',JSON.stringify(session));
+      render();syncCards();
+    }catch(e){$('#err').textContent='مفيش نت'}
+  };
+  $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+async function syncCards(){
+  try{await loadCards();if(document.getElementById('list'))drawList();}catch(e){if(e.message!=='auth')toast('مش قادر يحدّث القايمة (نت؟)')}
+}
+function homeView(){
+  const counts=[0,1,2,3,4,5,6,7].map(n=>n?cards.filter(c=>c.size===n).length:cards.length);
+  app.innerHTML=`
+  <input id="q" placeholder="🔍 ابحث بالاسم" value="${esc(q)}" autocomplete="off">
+  <div class="sizes">
+   <button data-s="0" class="${sizeFilter===0?'on':''}">الكل<small>${counts[0]}</small></button>
+   ${[1,2,3,4,5,6,7].map(n=>`<button data-s="${n}" class="${sizeFilter===n?'on':''}">${n===1?'فرد':n+' أفراد'}<small>${counts[n]}</small></button>`).join('')}
+  </div>
+  <div id="list"></div>
+  <button class="big" id="add">➕ بطاقة جديدة</button>
+  <button class="big alt" id="imp">📋 إضافة عدة بطايق مرة واحدة</button>
+  <button class="big alt" id="exp">💾 نسخة احتياطية (تنزيل ملف)</button>`;
+  $('#exp').onclick=exportAll;
+  $('#q').oninput=e=>{q=e.target.value;drawList()};
+  document.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{sizeFilter=+b.dataset.s;homeView()});
+  $('#add').onclick=()=>editView();
+  $('#imp').onclick=importView;
+  drawList();
+}
+function drawList(){
+  const nq=norm(q);
+  let l=cards.filter(c=>(!sizeFilter||c.size===sizeFilter)&&(!nq||c.n.includes(nq)));
+  const total=l.length;l=l.slice(0,60);
+  $('#list').innerHTML=(l.map(c=>`<div class="item" data-id="${c.id}"><b>${esc(c.name)}</b><span>${c.size===1?'فرد':c.size+' أفراد'}</span></div>`).join('')||'<p class="muted">مفيش بطايق</p>')+(total>60?`<p class="muted">${total-60} كمان... اكتب أكتر في البحث</p>`:'');
+  document.querySelectorAll('.item').forEach(e=>e.onclick=()=>cardView(e.dataset.id));
+}
+function editView(card){
+  app.innerHTML=`<button class="back" id="b">→ رجوع</button><h2>${card?'تعديل البطاقة':'بطاقة جديدة'}</h2>
+  <label>الاسم</label><input id="nm" value="${card?esc(card.name):''}">
+  <label>عدد الأفراد</label><select id="sz">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${card&&card.size===n?'selected':''}>${n}</option>`).join('')}</select>
+  <button class="big" id="sv">حفظ</button>
+  ${card?'<button class="big danger" id="del">حذف البطاقة</button>':''}`;
+  $('#b').onclick=()=>card?cardView(card.id):homeView();
+  $('#sv').onclick=async()=>{
+    const name=$('#nm').value.trim().replace(/\s+/g,' ');if(!name)return toast('اكتب الاسم');
+    if(!card&&cards.some(c=>c.n===norm(name)&&!confirm('الاسم ده موجود قبل كده. تضيفه برضو؟')))return;
+    try{
+      if(card){await api('cards?id=eq.'+card.id,{method:'PATCH',body:JSON.stringify({name,size:+$('#sz').value})});}
+      else{const r=await api('cards',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({name,size:+$('#sz').value})});card=r[0];}
+      await loadCards();toast('اتحفظ ✔');cardView(card.id);
+    }catch(e){toast('فشل الحفظ')}
+  };
+  if(card)$('#del').onclick=async()=>{
+    if(!confirm('تمسح البطاقة وكل أيامها؟ مش هترجع.'))return;
+    if(!confirm('متأكد؟'))return;
+    try{await api('cards?id=eq.'+card.id,{method:'DELETE'});await loadCards();homeView()}catch(e){toast('فشل الحذف')}
+  };
+}
+async function exportAll(){
+  toast('جاري تجهيز النسخة...');
+  try{
+    const pull=async t=>{let a=[],f=0;for(;;){const p=await api(t+'?select=*&order=card_id&limit=1000&offset='+f);a=a.concat(p);if(p.length<1000)break;f+=1000}return a};
+    const data={exported_at:new Date().toISOString(),cards:await pull('cards'),bread_days:await pull('bread_days'),ration_months:await pull('ration_months')};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+    a.download='bakery-backup-'+data.exported_at.slice(0,10)+'.json';a.click();toast('اتنزلت ✔');
+  }catch(e){toast('فشلت النسخة')}
+}
+function importView(){
+  app.innerHTML=`<button class="back" id="b">→ رجوع</button><h2>إضافة عدة بطايق</h2>
+  <p class="muted">اكتب كل بطاقة في سطر: الاسم، وبعده فاصلة، وبعدها عدد الأفراد. مثال:<br>محمود حسين، 3<br>لو مفيش رقم هياخد العدد اللي تختاره تحت.</p>
+  <textarea id="t" placeholder="محمود حسين، 3&#10;احمد اشرف، 4"></textarea>
+  <label>العدد الافتراضي</label><select id="sz">${[1,2,3,4,5,6,7].map(n=>`<option>${n}</option>`).join('')}</select>
+  <button class="big" id="sv">إضافة</button>`;
+  $('#b').onclick=homeView;
+  $('#sv').onclick=async()=>{
+    const def=+$('#sz').value;const rows=[];
+    for(const line of $('#t').value.split('\n')){
+      const l=line.trim();if(!l)continue;
+      const m=l.match(/^(.*?)[,،\-:\t ]+([1-7۱-۷١-٧])\s*$/);
+      let name=l,size=def;
+      if(m){name=m[1].trim();size=+String(m[2]).replace(/[٠-٩]/,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))||+m[2]}
+      if(name)rows.push({name:name.replace(/\s+/g,' '),size});
+    }
+    if(!rows.length)return toast('مفيش حاجة');
+    if(!confirm('هتضاف '+rows.length+' بطاقة. تمام؟'))return;
+    try{
+      for(let i=0;i<rows.length;i+=200)await api('cards',{method:'POST',body:JSON.stringify(rows.slice(i,i+200))});
+      await loadCards();toast('اتضافت '+rows.length+' ✔');homeView();
+    }catch(e){toast('فشل الإضافة')}
+  };
+}
+async function cardView(id){
+  const card=cards.find(c=>c.id===id);if(!card)return homeView();
+  app.innerHTML='<p class="muted">جاري التحميل...</p>';
+  let days=new Set(),rat=new Set();
+  const load=async()=>{
+    const [d,r]=await Promise.all([api(`bread_days?select=month,day&card_id=eq.${id}&year=eq.${year}`),api(`ration_months?select=month&card_id=eq.${id}&year=eq.${year}`)]);
+    days=new Set(d.map(x=>x.month+'-'+x.day));rat=new Set(r.map(x=>x.month));
+  };
+  try{await load()}catch(e){app.innerHTML='<button class="back" id="b">→ رجوع</button><p>مفيش نت أو حصلت مشكلة</p>';$('#b').onclick=homeView;return}
+  const now=new Date(),open=new Set([year===now.getFullYear()?now.getMonth()+1:1]);
+  const draw=()=>{
+    const dim=m=>new Date(year,m,0).getDate();
+    app.innerHTML=`<button class="back" id="b">→ رجوع</button>
+    <div class="card-head"><h2>${esc(card.name)}</h2>
+      <div class="muted">${card.size===1?'فرد واحد':card.size+' أفراد'} · الخبز ${card.size*5} رغيف في اليوم · التموين ${price(card.size)} ج في الشهر</div>
+      <div class="row" style="margin-top:10px"><button class="big alt" id="ed" style="margin:0">تعديل</button>
+      <div style="display:flex;gap:6px"><button class="big alt" id="py" style="margin:0">‹</button><div style="align-self:center;font-weight:700;min-width:54px;text-align:center">${year}</div><button class="big alt" id="ny" style="margin:0">›</button></div></div></div>
+    ${MN.map((n,i)=>{const m=i+1,taken=[...days].filter(k=>k.startsWith(m+'-')).length,cur=year===now.getFullYear()&&m===now.getMonth()+1;
+      return `<div class="month"><div class="mh ${cur?'cur':''}" data-m="${m}"><span>${n}</span><span>${taken?taken+' يوم':''} ${rat.has(m)?'· 🛒':''} ${open.has(m)?'▲':'▼'}</span></div>
+      ${open.has(m)?`<div class="mb"><div class="days">${Array.from({length:dim(m)},(_,k)=>k+1).map(d=>`<button class="d ${days.has(m+'-'+d)?'on':''} ${cur&&d===now.getDate()?'today':''}" data-m="${m}" data-d="${d}">${d}</button>`).join('')}</div>
+      <button class="ration ${rat.has(m)?'on':''}" data-r="${m}"><span>🛒 التموين (${price(card.size)} ج)</span><span>${rat.has(m)?'اتصرف ✔':'لسه'}</span></button></div>`:''}</div>`}).join('')}`;
+    $('#b').onclick=homeView;$('#ed').onclick=()=>editView(card);
+    $('#py').onclick=async()=>{year--;await load();draw()};$('#ny').onclick=async()=>{year++;await load();draw()};
+    document.querySelectorAll('.mh').forEach(e=>e.onclick=()=>{const m=+e.dataset.m;open.has(m)?open.delete(m):open.add(m);draw()});
+    document.querySelectorAll('.d').forEach(e=>e.onclick=async()=>{
+      const m=+e.dataset.m,d=+e.dataset.d,k=m+'-'+d,was=days.has(k);
+      was?days.delete(k):days.add(k);draw();
+      try{
+        if(was)await api(`bread_days?card_id=eq.${id}&year=eq.${year}&month=eq.${m}&day=eq.${d}`,{method:'DELETE'});
+        else await api('bread_days?on_conflict=card_id,year,month,day',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({card_id:id,year,month:m,day:d,by_name:op()})});
+        toast(was?'اتشال':'اتسجل ✔ '+d+' '+MN[m-1]);
+      }catch(er){was?days.add(k):days.delete(k);draw();toast('فشل الحفظ، جرب تاني')}
+    });
+    document.querySelectorAll('.ration').forEach(e=>e.onclick=async()=>{
+      const m=+e.dataset.r,was=rat.has(m);was?rat.delete(m):rat.add(m);draw();
+      try{
+        if(was)await api(`ration_months?card_id=eq.${id}&year=eq.${year}&month=eq.${m}`,{method:'DELETE'});
+        else await api('ration_months?on_conflict=card_id,year,month',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({card_id:id,year,month:m,by_name:op()})});
+        toast(was?'اتشال':'اتسجل ✔ التموين');
+      }catch(er){was?rat.add(m):rat.delete(m);draw();toast('فشل الحفظ، جرب تاني')}
+    });
+  };
+  draw();window.scrollTo(0,0);
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();if(session)syncCards();
+</script>
+</body></html>
