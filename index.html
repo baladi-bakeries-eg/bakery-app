@@ -238,7 +238,7 @@ async function exportAll(){
     bd.sort((a,b)=>byName(a,b)||(a.year-b.year)||(a.month-b.month)||(a.day-b.day));
     rm.sort((a,b)=>byName(a,b)||(a.year-b.year)||(a.month-b.month));
     const s1=[['الاسم','أفراد الخبز','أفراد التموين','الرغيف في اليوم','التموين بالجنيه']].concat(cs.map(c=>[c.name,c.bread_n||c.size,c.ration_n||c.size,(c.bread_n||c.size)*5,price(c.ration_n||c.size)]));
-    const s2=[['الاسم','السنة','الشهر','اليوم','التاريخ','الوقت','مين صرف']].concat(bd.map(r=>[nm[r.card_id]||'',r.year,r.month,r.day,r.taken_at?dstr(r.taken_at):('01/'+String(r.month).padStart(2,'0')+'/'+r.year),tstr(r.taken_at),r.by_name||'']));
+    const s2=[['الاسم','السنة','الشهر','اليوم','تاريخ اليوم','وقت التسجيل','مين صرف']].concat(bd.map(r=>[nm[r.card_id]||'',r.year,r.month,r.day,dstr(new Date(r.year,r.month-1,r.day)),tstr(r.taken_at),r.by_name||'']));
     const s3=[['الاسم','السنة','الشهر','الوقت','مين صرف']].concat(rm.map(r=>[nm[r.card_id]||'',r.year,r.month,tstr(r.taken_at),r.by_name||'']));
     const s4=[['الاسم','التاريخ','مين كتب','الملاحظة']].concat(nt.map(r=>[nm[r.card_id]||'',dstr(r.created_at),r.by_name||'',r.note]));
     const bytes=makeXlsx([{name:'البطاقات',rows:s1},{name:'الخبز',rows:s2},{name:'التموين',rows:s3},{name:'الملاحظات',rows:s4}]);
@@ -254,7 +254,7 @@ async function cardXlsx(id){
     api(`bread_days?select=year,month,day,by_name,taken_at&card_id=eq.${id}&order=year,month,day&limit=5000`),
     api(`ration_months?select=year,month,by_name,taken_at&card_id=eq.${id}&order=year,month`),
     api(`card_notes?select=note,by_name,created_at&card_id=eq.${id}&order=created_at&limit=500`).catch(()=>[])]);
-  const s2=[['التاريخ','اليوم','الوقت','مين صرف']].concat(bd.map(r=>{const t=r.taken_at||new Date(r.year,r.month-1,r.day);return [dstr(t),WD[new Date(t).getDay()],tstr(t),r.by_name||'']}));
+  const s2=[['التاريخ','اليوم','وقت التسجيل','مين صرف']].concat(bd.map(r=>{const d0=new Date(r.year,r.month-1,r.day);return [dstr(d0),WD[d0.getDay()],tstr(r.taken_at),r.by_name||'']}));
   const s3=[['السنة','الشهر','الوقت','مين صرف']].concat(rm.map(r=>[r.year,r.month,tstr(r.taken_at),r.by_name||'']));
   const s4=[['التاريخ','مين كتب','الملاحظة']].concat(nt.map(r=>[dstr(r.created_at),r.by_name||'',r.note]));
   const s1=[['الاسم','أفراد الخبز','أفراد التموين','الرغيف في اليوم','التموين بالجنيه'],[card.name,sz(card),rz(card),sz(card)*5,price(rz(card))]];
@@ -311,8 +311,8 @@ async function stmtView(id){
     <div class="muted">الخبز ${sz(card)*5} رغيف في اليوم (${sz(card)} أفراد) · التموين ${price(rz(card))} ج في الشهر (${rz(card)} أفراد)</div>
     <div class="muted">عدد أيام الخبز المسجلة: <b>${rows.length}</b> · ${Object.entries(byWho).map(([n,c])=>esc(n)+' '+c).join(' · ')||'—'}</div>
     <div class="muted">اتطبع في ${dstr(new Date())} · ${tstr(new Date())}</div>
-    <table class="stmt-t"><thead><tr><th>#</th><th>التاريخ</th><th>اليوم</th><th>الوقت</th><th>مين صرف</th></tr></thead><tbody>
-    ${rows.map((r,i)=>{const t=r.taken_at||new Date(r.year,r.month-1,r.day);return `<tr><td>${i+1}</td><td>${dstr(t)}</td><td>${WD[new Date(t).getDay()]}</td><td>${tstr(t)||'—'}</td><td>${esc(r.by_name||'—')}</td></tr>`}).join('')||'<tr><td colspan="5">مفيش أيام مسجلة</td></tr>'}
+    <table class="stmt-t"><thead><tr><th>#</th><th>التاريخ</th><th>اليوم</th><th>وقت التسجيل</th><th>مين صرف</th></tr></thead><tbody>
+    ${rows.map((r,i)=>{const d0=new Date(r.year,r.month-1,r.day);return `<tr><td>${i+1}</td><td>${dstr(d0)}</td><td>${WD[d0.getDay()]}</td><td>${tstr(r.taken_at)||'—'}</td><td>${esc(r.by_name||'—')}</td></tr>`}).join('')||'<tr><td colspan="5">مفيش أيام مسجلة</td></tr>'}
     </tbody></table>
     ${rm.length?`<h3 style="margin:14px 0 4px">التموين</h3><table class="stmt-t"><thead><tr><th>السنة</th><th>الشهر</th><th>الوقت</th><th>مين صرف</th></tr></thead><tbody>${rm.slice().sort((a,b)=>(b.year-a.year)||(b.month-a.month)).map(r=>`<tr><td>${r.year}</td><td>${MN[r.month-1]}</td><td>${tstr(r.taken_at)||'—'}</td><td>${esc(r.by_name||'—')}</td></tr>`).join('')}</tbody></table>`:''}
     ${nt.length?`<h3 style="margin:14px 0 4px">ملاحظات</h3>${nt.map(x=>`<div class="note"><div class="nb">${esc(x.by_name||'؟')} · ${dstr(x.created_at)}</div><div>${esc(x.note)}</div></div>`).join('')}`:''}
