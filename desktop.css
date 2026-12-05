@@ -1,0 +1,45 @@
+/* desktop.css - wide-screen layout for the bakery app.
+   Everything is inside a min-width query, so the phone layout is unchanged. */
+@media (min-width:900px){
+  main{max-width:1240px;padding:18px 24px 48px}
+  header{padding:12px 24px}
+  header h1{font-size:22px}
+  header button{font-size:16px;padding:8px 10px}
+
+  /* summary strip across the top: six even cells */
+  #strip{display:grid!important;grid-template-columns:repeat(6,1fr);gap:0!important;padding:16px 6px!important}
+  #strip>div{flex:none!important;min-width:0!important;padding:0 6px;border-left:1px solid #f2e6d2}
+  #strip>div:last-child{border-left:0}
+  #strip>div>div:first-child{font-size:24px!important}
+
+  /* size tabs: one row of eight */
+  .sizes{grid-template-columns:repeat(8,1fr)}
+
+  /* card list: multi-column grid */
+  #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
+  #list .item{margin:0}
+  #list>p.muted{grid-column:1/-1}
+  #list .item b{font-size:18px}
+
+  /* home action buttons in a row instead of full width */
+  #app>button.big{display:inline-block;width:auto;min-width:210px;margin:12px 0 0 10px;padding:14px 20px}
+
+  /* card month grid */
+  .days{gap:8px}
+  .d{padding:16px 0;font-size:18px}
+  .d i{font-size:11px}
+
+  /* statements and tables */
+  .stmt-t th,.stmt-t td{font-size:15px;padding:8px 10px}
+
+  /* tally: boxes flow into columns */
+  #tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+  #tl>h3{grid-column:1/-1;margin:16px 0 2px}
+  #tl>p,#tl>label,#tl>input,#tl>#at{grid-column:1/-1}
+  #tl .item{margin:0}
+  #at{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+
+  /* calculator */
+  #ck{max-width:420px}
+  #cd{font-size:44px}
+}
