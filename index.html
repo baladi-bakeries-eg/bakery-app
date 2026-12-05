@@ -150,14 +150,21 @@ function loginView(){
   $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 async function syncCards(){
-  try{await loadCards();if(document.getElementById('list')){drawList();paintCounts()}}catch(e){if(e.message!=='auth')toast('مش قادر يحدّث القايمة (نت؟)')}
+  try{await loadCards();if(document.getElementById('list')){drawList();paintCounts();paintStrip()}}catch(e){if(e.message!=='auth')toast('مش قادر يحدّث القايمة (نت؟)')}
 }
+function stripHtml(){
+  const bP=cards.reduce((a,c)=>a+sz(c),0), rP=cards.reduce((a,c)=>a+rz(c),0), egp=cards.reduce((a,c)=>a+price(rz(c)),0);
+  const n=v=>Number(v).toLocaleString('en-US');
+  const t=(l,v)=>`<div style="flex:1 1 30%;min-width:90px;text-align:center"><div style="font-size:18px;font-weight:700">${v}</div><div class="muted" style="font-size:12px">${l}</div></div>`;
+  return `<div id="strip" style="display:flex;flex-wrap:wrap;gap:6px;background:#fff;border-radius:14px;padding:10px;margin:0 0 10px;box-shadow:0 1px 3px #0002">${t('بطايق',n(cards.length))}${t('أفراد عيش',n(bP))}${t('أفراد تموين',n(rP))}${t('تموين الشهر (ج)',n(egp))}${t('رغيف في اليوم',n(bP*5))}</div>`;
+}
+function paintStrip(){const e=$('#strip');if(e)e.outerHTML=stripHtml()}
 function homeView(){
   stopLive();
   const counts=[0,1,2,3,4,5,6,7].map(n=>n?cards.filter(c=>sz(c)===n).length:cards.length);
   app.innerHTML=`
   <p class="muted" style="margin:0 0 8px">انت داخِل باسم: <b>${esc(op()||'؟')}</b></p>
-  <input id="q" placeholder="🔍 ابحث بالاسم" value="${esc(q)}" autocomplete="off">
+  ${stripHtml()}<input id="q" placeholder="🔍 ابحث بالاسم" value="${esc(q)}" autocomplete="off">
   <div class="sizes">
    <button data-s="0" class="${sizeFilter===0?'on':''}">الكل<small class="cnt">${counts[0]}</small></button>
    ${[1,2,3,4,5,6,7].map(n=>`<button data-s="${n}" class="${sizeFilter===n?'on':''}">${n===1?'فرد':n+' أفراد'}<small class="cnt">${counts[n]}</small></button>`).join('')}
@@ -180,7 +187,7 @@ function homeView(){
 function homeLive(){
   stopLive();
   const snap=()=>JSON.stringify(cards.map(c=>[c.id,c.name,sz(c),rz(c)]));
-  const tick=async()=>{const b=snap();try{await loadCards()}catch(e){return}if(snap()!==b){drawList();paintCounts()}};
+  const tick=async()=>{const b=snap();try{await loadCards()}catch(e){return}if(snap()!==b){drawList();paintCounts();paintStrip()}};
   liveTimer=setInterval(tick,9000);
   document.onvisibilitychange=()=>{if(!document.hidden)tick()};
 }
@@ -218,6 +225,7 @@ async function tallyView(allTime){
   h+=`<h3>المسجّل في النظام</h3>`;
   h+=box('عدد البطايق',nf(nCards),target?`المطلوب ${nf(target)} · فاضل ${nf(Math.max(0,target-nCards))} · ${pct}%`:'لسه مفيش رقم مستهدف');
   if(target)h+=`<div style="background:#ddd;border-radius:10px;height:14px;overflow:hidden;margin:-2px 0 8px"><div style="background:#2e7d32;height:14px;width:${pct}%"></div></div>`;
+  h+=`<div class="item" style="display:block;background:#e8f5e9"><div class="muted">تموين الشهر (كل البطايق)</div><div style="font-size:32px;font-weight:700">${nf(egp)} جنيه</div><div class="muted">رغيف في اليوم: <b>${nf(loafDay)}</b></div></div>`;
   h+=box('أفراد العيش',nf(bP),'عدد الأفراد اللي ليهم خبز');
   h+=box('أفراد التموين',nf(rP),'عدد الأفراد اللي ليهم تموين');
   h+=box('الرغيف في اليوم (كل البطايق)',nf(loafDay),`${nf(bP)} فرد × 5`);
