@@ -59,7 +59,14 @@ label{display:block;margin:12px 0 4px;font-weight:600}
 @media print{header,.topbar,.noprint,#toast{display:none!important}body{background:#fff;font-size:14px}main{padding:0;max-width:none}.stmt-t th,.stmt-t td{border:1px solid #888;padding:4px 6px;font-size:12px}.stmt h2{font-size:18px}}
 .back{background:none;border:0;color:#8a4b12;font:inherit;font-weight:700;padding:8px 0}
 </style>
-<script>if(navigator.serviceWorker){navigator.serviceWorker.register=function(){return Promise.resolve({})}}</script>
+<script>
+(function(){var P='demo_';var g=Storage.prototype.getItem,s=Storage.prototype.setItem,r=Storage.prototype.removeItem;
+Storage.prototype.getItem=function(k){return g.call(this,P+k)};
+Storage.prototype.setItem=function(k,v){return s.call(this,P+k,v)};
+Storage.prototype.removeItem=function(k){return r.call(this,P+k)};
+if(navigator.serviceWorker){navigator.serviceWorker.register=function(){return Promise.resolve({})}}
+})();
+</script>
 <link rel="stylesheet" href="desktop.css">
 <script src="desktop.js" defer></script>
 </head>
@@ -70,9 +77,9 @@ label{display:block;margin:12px 0 4px;font-weight:600}
 <div id="toast"></div>
 <script>
 
-const SB='https://mzgouzpcbkrzwlfglaki.supabase.co';
-const KEY='sb_publishable_yLGXdYCzpbYrQ_SJz0e56Q_yY29pOwU';
-const PEOPLE=[{n:'اسلام محمود',e:'staff@baladi-bakeries.app'},{n:'كريم محمود حسين',e:'karim@baladi-bakeries.app'},{n:'مستر محمود',e:'mahmoud@baladi-bakeries.app'},{n:'جهاد عبد الجليل',e:'jehad@baladi-bakeries.app'},{n:'نجلاء يحي',e:'naglaa@baladi-bakeries.app'}];
+const SB='https://demo.invalid';
+const KEY='demo';
+const PEOPLE=[{n:'مدير المخبز',e:'manager@demo.invalid'},{n:'موظف ١',e:'staff1@demo.invalid'},{n:'موظف ٢',e:'staff2@demo.invalid'}];
 const $=s=>document.querySelector(s), app=$('#app');
 let session=JSON.parse(localStorage.getItem('sess')||'null');
 let cards=JSON.parse(localStorage.getItem('cards')||'[]');
@@ -733,30 +740,14 @@ async function saveFile(bytes,name,mime){
   }catch(e){return 'fail'}
 }
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-render();if(session){syncCards();loadEvents()}
-setInterval(()=>{if(session&&!document.hidden)loadEvents()},10000);
-{const bl=document.getElementById('bell');if(bl)bl.onclick=()=>{pushNav({v:'feed'});feedView()}}
-{const cb=document.getElementById('calcb');if(cb)cb.onclick=()=>{if(!session)return;pushNav({v:'calc'});calcView()}}
-{const sb=document.getElementById('setb');if(sb)sb.onclick=()=>{if(!session)return;pushNav({v:'settings'});settingsView()}}
-if(session&&session.expires_at&&session.expires_at*1000<Date.now()+120000)refresh().catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&!liveTimer)syncCards()});
-
-</script>
-<script>
-/* ===== نسخة تجريبية: كل البيانات وهمية ومحلية، مفيش أي اتصال بقاعدة البيانات ===== */
+/* ==== نسخة تجريبية: كل البيانات وهمية ومحلية. مفيش أي اتصال بقاعدة بيانات. ==== */
 (function(){
-  var realGet=Storage.prototype.getItem, realSet=Storage.prototype.setItem;
-  Storage.prototype.getItem=function(k){ if(k==='op')return 'مدير المخبز'; if(k==='role')return 'admin'; return realGet.call(this,k) };
-  Storage.prototype.setItem=function(k,v){ if(k==='op'||k==='role'||k==='sess')return; return realSet.call(this,k,v) };
-
   var NAMES=['محمد عبد الرحمن السيد','فاطمة أحمد إبراهيم','علي حسن محمود','سعاد مصطفى كامل','حسين عيد الشربيني','أمينة صابر عبد الله','إبراهيم فتحي عثمان','نادية رشاد سليم','سيد عبد العظيم قنديل','منى كمال الدين','عبد الحميد شعبان','سمية إبراهيم النجار','طارق عبد الفتاح','هدى محمود الشاذلي','رمضان عبد الستار','وفاء سعيد أبو زيد','مصطفى كامل راضي','نعمات عبد العال','يوسف حمدي الشافعي','آمال عبد المنعم','جمال الدين صادق','سناء فؤاد حجازي','علاء الدين مصطفى','شيماء عادل فهمي','عمرو صلاح الدين','كريمة عبد الحكيم','رضا عبد الرازق','سحر إبراهيم عوض','خالد منير عبد الله','ليلى حافظ الشرقاوي','أيمن عبد الهادي','إيمان سمير رزق','شعبان عبد الله مرسي','ناهد صلاح حسانين','فتحي عبد السميع','عبير محمد الجندي','سامي عبد الحفيظ','مرفت أنور بشارة','عادل رجب الديب','هدى عبد اللطيف عيسى'];
   var SIZES=[1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,5,5,5,5,6,6,6,7,7];
   var STAFF=['محمد','سعيد','هدى','أحمد'];
   var seed=20261205;
   function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
   function pick(a){return a[Math.floor(rnd()*a.length)]}
-
   var now=new Date(), Y=now.getFullYear(), M=now.getMonth()+1, D=now.getDate();
   var PM=M===1?12:M-1, PY=M===1?Y-1:Y;
   var pmDays=new Date(PY,PM,0).getDate();
@@ -775,18 +766,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&
     if(rnd()<0.92) rm.push({id:'rm'+(++n),card_id:c.id,year:PY,month:PM,taken_at:new Date(PY,PM-1,3,10).toISOString(),by_name:pick(STAFF)});
   });
   function ago(mins){return new Date(Date.now()-mins*60000).toISOString()}
-  var recent=cards.slice(0,9);
-  recent.forEach(function(c,k){
+  cards.slice(0,9).forEach(function(c,k){
     if(k<6) ev.push({id:'e'+(++n),created_at:ago(6+k*11),kind:'bread',card_name:c.name,by_name:pick(STAFF),detail:k===0?'today':String(D-k%3)});
     else ev.push({id:'e'+(++n),created_at:ago(20+k*9),kind:'ration',card_name:c.name,by_name:pick(STAFF),detail:''});
   });
   ev.push({id:'e'+(++n),created_at:ago(95),kind:'card_new',card_name:cards[cards.length-1].name,by_name:'محمد',detail:''});
   ev.push({id:'e'+(++n),created_at:ago(140),kind:'card_edit',card_name:cards[3].name,by_name:'هدى',detail:''});
   ev.push({id:'e'+(++n),created_at:ago(180),kind:'backup',card_name:'',by_name:'محمد',detail:''});
-  nt.push({id:'n1',card_id:cards[0].id,note:'دفع تموين شهر '+(M===1?12:M-1)+' كامل',by_name:'هدى',created_at:ago(600)});
+  nt.push({id:'n1',card_id:cards[0].id,note:'دفع تموين الشهر الماضي كامل',by_name:'هدى',created_at:ago(600)});
   nt.push({id:'n2',card_id:cards[4].id,note:'طلب زيادة فرد عيش - جاري المراجعة',by_name:'محمد',created_at:ago(300)});
   nt.push({id:'n3',card_id:cards[7].id,note:'مسافر ومش هياخد تموين الشهر ده',by_name:'سعيد',created_at:ago(120)});
-
   var DB={cards:cards,bread_days:bd,ration_months:rm,events:ev,card_notes:nt,
     staff:[{id:'demo',display_name:'مدير المخبز',role:'admin',active:true}]};
   var seq=100000;
@@ -843,13 +832,21 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&
     }
     return Promise.resolve(null);
   }
-  window.api=fakeApi;
-  session={access_token:'demo',refresh_token:'demo',expires_at:4102444800,user:{id:'demo',email:'demo@demo'}};
-  pwView=function(){stopLive();app.innerHTML=topbar()+'<h2>🔑 تغيير كلمة السر</h2><p class="muted">ده تغيير مش متاح في النسخة التجريبية. في النسخة الحقيقية كل موظف بيغيّر كلمة سره من هنا.</p>';wireTop()};
+  api=fakeApi;
+  session={access_token:'demo',refresh_token:'demo',expires_at:4102444800,user:{id:'demo',email:'manager@demo.invalid'}};
+  pwView=function(){stopLive();app.innerHTML=topbar()+'<h2>🔑 تغيير كلمة السر</h2><p class="muted">ده مش متاح في النسخة التجريبية. في النسخة الحقيقية كل موظف بيغيّر كلمة سره من هنا.</p>';wireTop()};
   logout=function(){location.reload()};
   document.title='إدارة المخابز البلدية - نسخة تجريبية';
-  render();syncCards();loadEvents();
 })();
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();if(session){syncCards();loadEvents()}
+setInterval(()=>{if(session&&!document.hidden)loadEvents()},10000);
+{const bl=document.getElementById('bell');if(bl)bl.onclick=()=>{pushNav({v:'feed'});feedView()}}
+{const cb=document.getElementById('calcb');if(cb)cb.onclick=()=>{if(!session)return;pushNav({v:'calc'});calcView()}}
+{const sb=document.getElementById('setb');if(sb)sb.onclick=()=>{if(!session)return;pushNav({v:'settings'});settingsView()}}
+if(session&&session.expires_at&&session.expires_at*1000<Date.now()+120000)refresh().catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&!liveTimer)syncCards()});
 
 </script>
 </body></html>
