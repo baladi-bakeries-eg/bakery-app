@@ -44,6 +44,7 @@ button.danger{background:#fff;color:#b3261e;border:2px solid #b3261e}
 #toast.show{opacity:1}
 label{display:block;margin:12px 0 4px;font-weight:600}
 .d i{display:block;font-size:10px;font-style:normal;line-height:1;margin-top:2px;opacity:.95}
+.served{margin-top:8px;background:#e7f3e8;color:#1b5e20;border-radius:10px;padding:8px 10px;font-size:15px}
 .who-sum{margin-top:8px;font-size:14px;color:#7a6446;line-height:1.6}
 .note{background:#fbf5ea;border-radius:10px;padding:10px;margin:8px 0;font-size:16px}
 .note .nb{font-size:13px;color:#7a6446;margin-bottom:2px;font-weight:700}
@@ -63,6 +64,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 let session=JSON.parse(localStorage.getItem('sess')||'null');
 let cards=JSON.parse(localStorage.getItem('cards')||'[]');
 let sizeFilter=0, q='', year=new Date().getFullYear();
+let liveTimer=null;
 const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const NAMES=['اسلام','كريم','مستر محمود'];
 const op=()=>localStorage.getItem('op')||'';
@@ -71,6 +73,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const norm=s=>String(s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const ini=n=>{n=String(n||'').trim();return n?n[0]:'؟'};
 const sz=c=>c.bread_n||c.size||1, rz=c=>c.ration_n||c.bread_n||c.size||1;
+const hm=t=>{if(!t)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function stopLive(){if(liveTimer){clearInterval(liveTimer);liveTimer=null}document.onvisibilitychange=null}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
 async function refresh(){
   const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
@@ -96,11 +100,13 @@ async function loadCards(){
   localStorage.setItem('cards',JSON.stringify(cards));
 }
 function render(){
+  stopLive();
   $('#logout').style.display=session?'':'none';
   if(!session)return loginView();
   homeView();
 }
 function loginView(){
+  stopLive();
   const cur=op(), other=cur&&!NAMES.includes(cur);
   app.innerHTML=`<h2>دخول</h2><label>مين اللي بيسجّل؟</label>
   <select id="who">${NAMES.map(n=>`<option ${cur===n?'selected':''}>${n}</option>`).join('')}<option ${other?'selected':''}>اسم تاني</option></select>
@@ -125,6 +131,7 @@ async function syncCards(){
   try{await loadCards();if(document.getElementById('list')){drawList();const cs=document.querySelectorAll('.sizes .cnt');cs.forEach((e,i)=>e.textContent=i?cards.filter(c=>sz(c)===i).length:cards.length)}}catch(e){if(e.message!=='auth')toast('مش قادر يحدّث القايمة (نت؟)')}
 }
 function homeView(){
+  stopLive();
   const counts=[0,1,2,3,4,5,6,7].map(n=>n?cards.filter(c=>sz(c)===n).length:cards.length);
   app.innerHTML=`
   <p class="muted" style="margin:0 0 8px">انت داخِل باسم: <b>${esc(op()||'؟')}</b></p>
@@ -152,6 +159,7 @@ function drawList(){
   document.querySelectorAll('.item').forEach(e=>e.onclick=()=>cardView(e.dataset.id));
 }
 function editView(card){
+  stopLive();
   const b=card?sz(card):1, r=card?rz(card):1;
   app.innerHTML=`<button class="back" id="b">→ رجوع</button><h2>${card?'تعديل البطاقة':'بطاقة جديدة'}</h2>
   <label>الاسم</label><input id="nm" value="${card?esc(card.name):''}">
@@ -189,6 +197,7 @@ async function exportAll(){
   }catch(e){toast('فشلت النسخة')}
 }
 function importView(){
+  stopLive();
   app.innerHTML=`<button class="back" id="b">→ رجوع</button><h2>إضافة عدة بطايق</h2>
   <p class="muted">اكتب كل بطاقة في سطر: الاسم، وبعده فاصلة، وبعدها عدد الأفراد. مثال:<br>محمود حسين، 3<br>لو مفيش رقم هياخد العدد اللي تختاره تحت.</p>
   <textarea id="t" placeholder="محمود حسين، 3&#10;احمد اشرف، 4"></textarea>
@@ -213,38 +222,41 @@ function importView(){
   };
 }
 async function cardView(id){
+  stopLive();
   const card=cards.find(c=>c.id===id);if(!card)return homeView();
   app.innerHTML='<p class="muted">جاري التحميل...</p>';
   let days=new Map(),rat=new Map(),notes=[];
   const load=async()=>{
     const [d,r]=await Promise.all([
-      api(`bread_days?select=month,day,by_name&card_id=eq.${id}&year=eq.${year}`),
+      api(`bread_days?select=month,day,by_name,taken_at&card_id=eq.${id}&year=eq.${year}`),
       api(`ration_months?select=month,by_name&card_id=eq.${id}&year=eq.${year}`)]);
-    days=new Map(d.map(x=>[x.month+'-'+x.day,x.by_name||'']));
+    days=new Map(d.map(x=>[x.month+'-'+x.day,{n:x.by_name||'',t:x.taken_at}]));
     rat=new Map(r.map(x=>[x.month,x.by_name||'']));
     notes=(await api(`card_notes?select=id,note,by_name,created_at&card_id=eq.${id}&order=created_at.desc&limit=200`).catch(()=>[]))||[];
   };
   try{await load()}catch(e){app.innerHTML='<button class="back" id="b">→ رجوع</button><p>مفيش نت أو حصلت مشكلة</p>';$('#b').onclick=homeView;return}
   const now=new Date(),open=new Set([year===now.getFullYear()?now.getMonth()+1:1]);
-  const who=name=>name?esc(name):'؟';
+  const todayKey=(now.getMonth()+1)+'-'+now.getDate();
+  const snap=()=>JSON.stringify([[...days],[...rat],notes.map(n=>n.id)]);
   const draw=()=>{
     const dim=m=>new Date(year,m,0).getDate();
-    const monthOf=m=>{
-      const bd=[...days].filter(([k])=>k.startsWith(m+'-')).map(([,v])=>v);
-      const tally=a=>{const t={};a.forEach(n=>{const k=n||'؟';t[k]=(t[k]||0)+1});return Object.entries(t).sort((x,y)=>y[1]-x[1])};
-      return {bt:tally(bd),rt:rat.has(m)?[rat.get(m)||'؟']:[]};
-    };
-    const sumLine=m=>{const {bt,rt}=monthOf(m);if(!bt.length&&!rt.length)return'';
+    const tally=a=>{const t={};a.forEach(n=>{const k=n||'؟';t[k]=(t[k]||0)+1});return Object.entries(t).sort((x,y)=>y[1]-x[1])};
+    const sumLine=m=>{
+      const bt=tally([...days].filter(([k])=>k.startsWith(m+'-')).map(([,v])=>v.n));
+      const rt=rat.has(m)?[rat.get(m)||'؟']:[];
+      if(!bt.length&&!rt.length)return'';
       return `<div class="who-sum">مين صرف: ${bt.map(([n,c])=>`<b>${esc(n)}</b> ${c}`).join(' · ')||'—'}${rt.length?` · 🛒 <b>${esc(rt[0])}</b>`:''}</div>`};
+    const td=(year===now.getFullYear()&&days.has(todayKey))?days.get(todayKey):null;
     app.innerHTML=`<button class="back" id="b">→ رجوع</button>
     <div class="card-head"><h2>${esc(card.name)}</h2>
       <div class="muted">الخبز ${sz(card)*5} رغيف في اليوم (${sz(card)} أفراد) · التموين ${price(rz(card))} ج في الشهر (${rz(card)} أفراد)</div>
+      ${td?`<div class="served">✔ النهاردة اتصرف · <b>${esc(td.n||'؟')}</b>${td.t?' · '+hm(td.t):''}</div>`:''}
       <div class="row" style="margin-top:10px"><button class="big alt" id="ed" style="margin:0">تعديل</button>
       <div style="display:flex;gap:6px"><button class="big alt" id="py" style="margin:0">‹</button><div style="align-self:center;font-weight:700;min-width:54px;text-align:center">${year}</div><button class="big alt" id="ny" style="margin:0">›</button></div></div></div>
     ${MN.map((n,i)=>{const m=i+1,taken=[...days.keys()].filter(k=>k.startsWith(m+'-')).length,cur=year===now.getFullYear()&&m===now.getMonth()+1;
       return `<div class="month"><div class="mh ${cur?'cur':''}" data-m="${m}"><span>${n}</span><span>${taken?taken+' يوم':''} ${rat.has(m)?'· 🛒':''} ${open.has(m)?'▲':'▼'}</span></div>
-      ${open.has(m)?`<div class="mb"><div class="days">${Array.from({length:dim(m)},(_,k)=>k+1).map(d=>{const k=m+'-'+d,on=days.has(k);
-        return `<button class="d ${on?'on':''} ${cur&&d===now.getDate()?'today':''}" data-m="${m}" data-d="${d}">${d}${on?`<i>${esc(ini(days.get(k)))}</i>`:''}</button>`}).join('')}</div>
+      ${open.has(m)?`<div class="mb"><div class="days">${Array.from({length:dim(m)},(_,k)=>k+1).map(d=>{const k=m+'-'+d,v=days.get(k);
+        return `<button class="d ${v?'on':''} ${cur&&d===now.getDate()?'today':''}" data-m="${m}" data-d="${d}">${d}${v?`<i>${esc(ini(v.n))}</i>`:''}</button>`}).join('')}</div>
       <button class="ration ${rat.has(m)?'on':''}" data-r="${m}"><span>🛒 التموين (${price(rz(card))} ج)</span><span>${rat.has(m)?'اتصرف ✔ '+esc(rat.get(m)||''):'لسه'}</span></button>
       ${sumLine(m)}</div>`:''}</div>`}).join('')}
     <div class="card-head" style="margin-top:14px"><h2 style="font-size:18px">📝 ملاحظات</h2>
@@ -263,12 +275,13 @@ async function cardView(id){
     document.querySelectorAll('.mh').forEach(e=>e.onclick=()=>{const m=+e.dataset.m;open.has(m)?open.delete(m):open.add(m);draw()});
     document.querySelectorAll('.d').forEach(e=>e.onclick=async()=>{
       const m=+e.dataset.m,d=+e.dataset.d,k=m+'-'+d,was=days.has(k);
-      was?days.delete(k):days.set(k,op());draw();
+      if(was&&(days.get(k).n||'')!==op()&&!confirm('اليوم ده متسجل باسم '+(days.get(k).n||'حد تاني')+'. تشيله؟'))return;
+      was?days.delete(k):days.set(k,{n:op(),t:new Date().toISOString()});draw();
       try{
         if(was)await api(`bread_days?card_id=eq.${id}&year=eq.${year}&month=eq.${m}&day=eq.${d}`,{method:'DELETE'});
         else await api('bread_days?on_conflict=card_id,year,month,day',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({card_id:id,year,month:m,day:d,by_name:op()})});
         toast(was?'اتشال':'اتسجل ✔ '+d+' '+MN[m-1]+' · '+op());
-      }catch(er){was?days.set(k,''):days.delete(k);draw();toast('فشل الحفظ، جرب تاني')}
+      }catch(er){was?days.set(k,{n:'',t:null}):days.delete(k);draw();toast('فشل الحفظ، جرب تاني')}
     });
     document.querySelectorAll('.ration').forEach(e=>e.onclick=async()=>{
       const m=+e.dataset.r,was=rat.has(m);was?rat.delete(m):rat.set(m,op());draw();
@@ -280,9 +293,14 @@ async function cardView(id){
     });
   };
   draw();window.scrollTo(0,0);
+  const tick=async()=>{const b=snap();try{await load()}catch(e){return}if(snap()!==b)draw()};
+  liveTimer=setInterval(tick,7000);
+  document.onvisibilitychange=()=>{if(!document.hidden)tick()};
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 render();if(session)syncCards();
+if(session&&session.expires_at&&session.expires_at*1000<Date.now()+120000)refresh().catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&!liveTimer)syncCards()});
 
 </script>
 </body></html>
