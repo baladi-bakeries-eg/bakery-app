@@ -93,6 +93,7 @@ function renderEntry(e){
   else if(e.v==='edit'){const c=e.id?cards.find(x=>x.id===e.id):null;return editView(c||null);}
   else if(e.v==='stmt')return stmtView(e.id);
   else if(e.v==='import')return importView();
+  else if(e.v==='tally')return tallyView();
   return homeView();
 }
 function backNav(){if(hist.length>1){hist.pop();renderEntry(hist[hist.length-1])}else homeView()}
@@ -164,8 +165,10 @@ function homeView(){
   <div id="list"></div>
   ${isAdmin()?'<button class="big" id="add">➕ بطاقة جديدة</button>':''}
   ${isAdmin()?'<button class="big alt" id="imp">📋 إضافة عدة بطايق مرة واحدة</button>':''}
+  <button class="big" id="tly" style="background:#2e7d32">📊 الحصر الشامل</button>
   <button class="big alt" id="exp">💾 نسخة احتياطية (Excel)</button>`;
   $('#exp').onclick=exportAll;
+  $('#tly').onclick=()=>{pushNav({v:'tally'});tallyView()};
   $('#q').oninput=e=>{q=e.target.value;drawList()};
   document.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{sizeFilter=+b.dataset.s;homeView()});
   const ab=$('#add'),ib=$('#imp');
@@ -187,6 +190,57 @@ function drawList(){
   const total=l.length;l=l.slice(0,60);
   $('#list').innerHTML=(l.map(c=>`<div class="item" data-id="${c.id}"><b>${esc(c.name)}</b><span>${sz(c)===rz(c)?(sz(c)===1?'فرد':sz(c)+' أفراد'):sz(c)+' خبز · '+rz(c)+' تموين'}</span></div>`).join('')||'<p class="muted">مفيش بطايق</p>')+(total>60?`<p class="muted">${total-60} كمان... اكتب أكتر في البحث</p>`:'');
   document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{pushNav({v:'card',id:e.dataset.id});cardView(e.dataset.id)});
+}
+
+async function pullAll(path){let a=[],f=0;for(;;){const p=await api(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+f);a=a.concat(p);if(p.length<1000)break;f+=1000}return a}
+const nf=n=>Number(n||0).toLocaleString('en-US');
+async function tallyView(allTime){
+  stopLive();
+  const d=new Date(),Y=d.getFullYear(),M=d.getMonth()+1,D=d.getDate();
+  const byId={};cards.forEach(c=>byId[c.id]=c);
+  const nCards=cards.length;
+  const bP=cards.reduce((a,c)=>a+sz(c),0), rP=cards.reduce((a,c)=>a+rz(c),0);
+  const loafDay=bP*5, egp=cards.reduce((a,c)=>a+price(rz(c)),0);
+  const target=+localStorage.getItem('targetCards')||0, cap=+localStorage.getItem('machineCap')||0;
+  const pct=target?Math.min(100,Math.round(nCards/target*100)):0;
+  app.innerHTML=topbar()+`<h2>📊 الحصر الشامل</h2><div id="tl"><p class="muted">جاري الحساب...</p></div>`;wireTop();
+  let md=[],rm=[];
+  try{
+    md=await pullAll(`bread_days?select=card_id,day&year=eq.${Y}&month=eq.${M}`);
+    rm=await pullAll(`ration_months?select=card_id&year=eq.${Y}&month=eq.${M}`);
+  }catch(e){$('#tl').innerHTML='<p class="muted">مش قادر يحمّل (نت؟)</p>';return}
+  const loaves=a=>a.reduce((s,r)=>s+(byId[r.card_id]?sz(byId[r.card_id])*5:0),0);
+  const today=md.filter(r=>r.day===D), tCards=today.length, tLoaves=loaves(today);
+  const mLoaves=loaves(md), mDays=md.length;
+  const rmCards=rm.filter(r=>byId[r.card_id]).length, rmEgp=rm.reduce((s,r)=>s+(byId[r.card_id]?price(rz(byId[r.card_id])):0),0);
+  const box=(t,v,sub)=>`<div class="item" style="display:block"><div class="muted">${t}</div><div style="font-size:26px;font-weight:700">${v}</div>${sub?`<div class="muted">${sub}</div>`:''}</div>`;
+  let h='';
+  h+=`<h3>المسجّل في النظام</h3>`;
+  h+=box('عدد البطايق',nf(nCards),target?`المطلوب ${nf(target)} · فاضل ${nf(Math.max(0,target-nCards))} · ${pct}%`:'لسه مفيش رقم مستهدف');
+  if(target)h+=`<div style="background:#ddd;border-radius:10px;height:14px;overflow:hidden;margin:-2px 0 8px"><div style="background:#2e7d32;height:14px;width:${pct}%"></div></div>`;
+  h+=box('أفراد العيش',nf(bP),'عدد الأفراد اللي ليهم خبز');
+  h+=box('أفراد التموين',nf(rP),'عدد الأفراد اللي ليهم تموين');
+  h+=box('الرغيف في اليوم (كل البطايق)',nf(loafDay),`${nf(bP)} فرد × 5`);
+  if(cap)h+=box('مقارنة بالماكينة',`${nf(loafDay)} من ${nf(cap)}`,loafDay>cap?`زيادة ${nf(loafDay-cap)} رغيف عن الماكينة`:`فاضل ${nf(cap-loafDay)} رغيف في اليوم`);
+  h+=box('تموين الشهر لكل البطايق (جنيه)',nf(egp));
+  h+=`<h3>النهاردة (${D}/${M})</h3>`;
+  h+=box('بطايق اتصرفت',`${nf(tCards)} من ${nf(nCards)}`,`فاضل ${nf(nCards-tCards)} بطاقة`);
+  h+=box('رغيف اتصرف النهاردة',nf(tLoaves),`من ${nf(loafDay)} رغيف مطلوب · فاضل ${nf(loafDay-tLoaves)}`);
+  h+=`<h3>الشهر ده (${M}/${Y})</h3>`;
+  h+=box('إجمالي الرغيف اللي اتصرف',nf(mLoaves),`${nf(mDays)} تسجيل يوم`);
+  h+=box('تموين اتصرف',`${nf(rmCards)} بطاقة من ${nf(nCards)}`,`${nf(rmEgp)} جنيه`);
+  h+=`<h3>من البداية</h3><div id="at">${allTime?'<p class="muted">جاري الحساب...</p>':'<button class="big alt" id="atb">احسب الإجمالي من البداية</button>'}</div>`;
+  if(isAdmin())h+=`<h3>إعدادات الحصر</h3><label>عدد البطايق المستهدف</label><input id="tg" type="number" inputmode="numeric" value="${target||''}"><label>رغيف الماكينة في اليوم</label><input id="cp" type="number" inputmode="numeric" value="${cap||''}"><button class="big alt" id="sv">حفظ</button>`;
+  $('#tl').innerHTML=h;
+  const sv=$('#sv');if(sv)sv.onclick=()=>{localStorage.setItem('targetCards',$('#tg').value||'0');localStorage.setItem('machineCap',$('#cp').value||'0');toast('✔ تم الحفظ');tallyView(false)};
+  const doAll=async()=>{
+    try{
+      const all=await pullAll('bread_days?select=card_id');
+      const ra=await pullAll('ration_months?select=card_id');
+      $('#at').innerHTML=box('إجمالي الرغيف',nf(loaves(all)),`${nf(all.length)} تسجيل يوم`)+box('تموين اتصرف',`${nf(ra.length)} تسجيل`,`${nf(ra.reduce((s,r)=>s+(byId[r.card_id]?price(rz(byId[r.card_id])):0),0))} جنيه`);
+    }catch(e){$('#at').innerHTML='<p class="muted">مش قادر يحمّل</p>'}
+  };
+  const atb=$('#atb');if(atb)atb.onclick=()=>{$('#at').innerHTML='<p class="muted">جاري الحساب...</p>';doAll()};
 }
 function topbar(){return `<div class="topbar"><button class="back" id="bk">→ رجوع</button><button class="home" id="hm">🏠 الرئيسية</button></div>`}
 function wireTop(){
