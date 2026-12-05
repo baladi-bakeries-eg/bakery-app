@@ -118,7 +118,7 @@ function homeView(){
    <button data-s="0" class="${sizeFilter===0?'on':''}">الكل<small class="cnt">${counts[0]}</small></button>
    ${[1,2,3,4,5,6,7].map(n=>`<button data-s="${n}" class="${sizeFilter===n?'on':''}">${n===1?'فرد':n+' أفراد'}<small class="cnt">${counts[n]}</small></button>`).join('')}
   </div>
-  <div id="list"></div>
+  <div id="list"></div> 
   <button class="big" id="add">➕ بطاقة جديدة</button>
   <button class="big alt" id="imp">📋 إضافة عدة بطايق مرة واحدة</button>
   <button class="big alt" id="exp">💾 نسخة احتياطية (تنزيل ملف)</button>`;
