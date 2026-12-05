@@ -125,7 +125,7 @@ function render(){
   stopLive();
   $('#logout').style.display=session?'':'none';
   if(!session)return loginView();
-  if(!localStorage.getItem('role'))loadMe().then(()=>{if(document.getElementById('list'))homeView()});
+  loadMe().then(()=>{if(document.getElementById('list'))homeView()});
   homeView();
 }
 function loginView(){
