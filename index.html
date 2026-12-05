@@ -69,14 +69,15 @@ label{display:block;margin:12px 0 4px;font-weight:600}
 
 const SB='https://mzgouzpcbkrzwlfglaki.supabase.co';
 const KEY='sb_publishable_yLGXdYCzpbYrQ_SJz0e56Q_yY29pOwU';
-const EMAIL='staff@baladi-bakeries.app';
+const PEOPLE=[{n:'اسلام محمود',e:'islam@baladi-bakeries.app'},{n:'كريم محمود حسين',e:'karim@baladi-bakeries.app'},{n:'مستر محمود',e:'mahmoud@baladi-bakeries.app'},{n:'جهاد عبد الجليل',e:'jehad@baladi-bakeries.app'},{n:'نجلاء يحي',e:'naglaa@baladi-bakeries.app'},{n:'الدخول القديم',e:'staff@baladi-bakeries.app'}];
 const $=s=>document.querySelector(s), app=$('#app');
 let session=JSON.parse(localStorage.getItem('sess')||'null');
 let cards=JSON.parse(localStorage.getItem('cards')||'[]');
 let sizeFilter=0, q='', year=new Date().getFullYear();
 let liveTimer=null, hist=[{v:'home'}], rangeMonth=null, rangeStart=null;
 const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const NAMES=['اسلام','كريم','مستر محمود'];
+const isAdmin=()=>localStorage.getItem('role')==='admin';
+async function loadMe(){try{const rows=await api('staff?select=display_name,role,active');const me=rows&&rows[0];if(me){localStorage.setItem('role',me.role);if(me.display_name)localStorage.setItem('op',me.display_name)}}catch(e){}return localStorage.getItem('role')||'staff'}
 const op=()=>localStorage.getItem('op')||'';
 const price=n=>n<=4?50:50+(n-4)*25;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -124,32 +125,28 @@ function render(){
   stopLive();
   $('#logout').style.display=session?'':'none';
   if(!session)return loginView();
+  if(!localStorage.getItem('role'))loadMe().then(()=>{if(document.getElementById('list'))homeView()});
   homeView();
 }
 function loginView(){
   stopLive();
-  const cur=op(), other=cur&&!NAMES.includes(cur);
+  const cur=op();
   app.innerHTML=`<h2>دخول</h2><label>مين اللي بيسجّل؟</label>
-  <select id="who">${NAMES.map(n=>`<option ${cur===n?'selected':''}>${n}</option>`).join('')}<option ${other?'selected':''}>اسم تاني</option></select>
-  <input id="who2" placeholder="اكتب اسمك" value="${other?esc(cur):''}" style="display:${other?'':'none'};margin-top:8px">
+  <select id="who">${PEOPLE.map(p=>`<option value="${esc(p.e)}" ${cur===p.n?'selected':''}>${esc(p.n)}</option>`).join('')}</select>
   <label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password"><button class="big" id="go">دخول</button><p class="muted" id="err"></p>`;
-  $('#who').onchange=e=>{$('#who2').style.display=e.target.value==='اسم تاني'?'':'none'};
-  const who=()=>$('#who').value==='اسم تاني'?$('#who2').value.trim():$('#who').value;
   const go=async()=>{
-    if(!who()){$('#err').textContent='اكتب اسمك';return}
-    localStorage.setItem('op',who());
+    const sel=$('#who'), email=sel.value, label=(sel.options[sel.selectedIndex]||{}).text||'';
+    localStorage.setItem('op',label);
     $('#err').textContent='جاري الدخول...';
     try{
-      const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:EMAIL,password:$('#pw').value.trim()})});
+      const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:$('#pw').value.trim()})});
       if(!r.ok){$('#err').textContent='كلمة السر غلط';return}
       session=await r.json();localStorage.setItem('sess',JSON.stringify(session));
+      await loadMe();
       render();syncCards();
     }catch(e){$('#err').textContent='مفيش نت'}
   };
   $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
-}
-function paintCounts(){
-  document.querySelectorAll('.sizes .cnt').forEach((e,i)=>e.textContent=i?cards.filter(c=>sz(c)===i).length:cards.length);
 }
 async function syncCards(){
   try{await loadCards();if(document.getElementById('list')){drawList();paintCounts()}}catch(e){if(e.message!=='auth')toast('مش قادر يحدّث القايمة (نت؟)')}
@@ -165,14 +162,15 @@ function homeView(){
    ${[1,2,3,4,5,6,7].map(n=>`<button data-s="${n}" class="${sizeFilter===n?'on':''}">${n===1?'فرد':n+' أفراد'}<small class="cnt">${counts[n]}</small></button>`).join('')}
   </div>
   <div id="list"></div>
-  <button class="big" id="add">➕ بطاقة جديدة</button>
-  <button class="big alt" id="imp">📋 إضافة عدة بطايق مرة واحدة</button>
+  ${isAdmin()?'<button class="big" id="add">➕ بطاقة جديدة</button>':''}
+  ${isAdmin()?'<button class="big alt" id="imp">📋 إضافة عدة بطايق مرة واحدة</button>':''}
   <button class="big alt" id="exp">💾 نسخة احتياطية (Excel)</button>`;
   $('#exp').onclick=exportAll;
   $('#q').oninput=e=>{q=e.target.value;drawList()};
   document.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{sizeFilter=+b.dataset.s;homeView()});
-  $('#add').onclick=()=>{pushNav({v:'edit'});editView(null)};
-  $('#imp').onclick=()=>{pushNav({v:'import'});importView()};
+  const ab=$('#add'),ib=$('#imp');
+  if(ab)ab.onclick=()=>{pushNav({v:'edit'});editView(null)};
+  if(ib)ib.onclick=()=>{pushNav({v:'import'});importView()};
   drawList();
   homeLive();
 }
@@ -371,7 +369,7 @@ async function cardView(id,justSaved){
     <div class="card-head"><h2>${esc(card.name)}</h2>
       <div class="muted">الخبز ${sz(card)*5} رغيف في اليوم (${sz(card)} أفراد) · التموين ${price(rz(card))} ج في الشهر (${rz(card)} أفراد)</div>
       ${td?`<div class="served">✔ النهاردة اتصرف · <b>${esc(td.n||'؟')}</b>${td.t?' · '+hm(td.t):''}</div>`:''}
-      <div class="row" style="margin-top:10px"><button class="big alt" id="ed" style="margin:0">تعديل</button><button class="big alt" id="st" style="margin:0">📄 كشف حساب</button>
+      <div class="row" style="margin-top:10px">${isAdmin()?'<button class="big alt" id="ed" style="margin:0">تعديل</button>':''}<button class="big alt" id="st" style="margin:0">📄 كشف حساب</button>
       <div style="display:flex;gap:6px"><button class="big alt" id="py" style="margin:0">‹</button><div style="align-self:center;font-weight:700;min-width:54px;text-align:center">${year}</div><button class="big alt" id="ny" style="margin:0">›</button></div></div></div>
     ${MN.map((n,i)=>{const m=i+1,taken=[...days.keys()].filter(k=>k.startsWith(m+'-')).length,cur=year===now.getFullYear()&&m===now.getMonth()+1;
       return `<div class="month"><div class="mh ${cur?'cur':''}" data-m="${m}"><span>${n}</span><span>${taken?taken+' يوم':''} ${rat.has(m)?'· 🛒':''} ${open.has(m)?'▲':'▼'}</span></div>
@@ -391,7 +389,7 @@ async function cardView(id,justSaved){
       <textarea id="nt" placeholder="اكتب ملاحظة (مثلاً: العميل استلم بدل يوم...)" style="min-height:70px"></textarea>
       <button class="big" id="ns">إضافة ملاحظة</button></div>`;
     wireTop();
-    $('#ed').onclick=()=>{pushNav({v:'edit',id:card.id});editView(card)};
+    if($('#ed'))$('#ed').onclick=()=>{pushNav({v:'edit',id:card.id});editView(card)};
     $('#st').onclick=()=>{pushNav({v:'stmt',id:card.id});stmtView(card.id)};
     $('#py').onclick=async()=>{year--;rangeMonth=null;rangeStart=null;await load();draw()};
     $('#ny').onclick=async()=>{year++;rangeMonth=null;rangeStart=null;await load();draw()};
