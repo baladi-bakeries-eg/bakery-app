@@ -127,8 +127,11 @@ function loginView(){
   };
   $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
+function paintCounts(){
+  document.querySelectorAll('.sizes .cnt').forEach((e,i)=>e.textContent=i?cards.filter(c=>sz(c)===i).length:cards.length);
+}
 async function syncCards(){
-  try{await loadCards();if(document.getElementById('list')){drawList();const cs=document.querySelectorAll('.sizes .cnt');cs.forEach((e,i)=>e.textContent=i?cards.filter(c=>sz(c)===i).length:cards.length)}}catch(e){if(e.message!=='auth')toast('مش قادر يحدّث القايمة (نت؟)')}
+  try{await loadCards();if(document.getElementById('list')){drawList();paintCounts()}}catch(e){if(e.message!=='auth')toast('مش قادر يحدّث القايمة (نت؟)')}
 }
 function homeView(){
   stopLive();
@@ -150,6 +153,14 @@ function homeView(){
   $('#add').onclick=()=>editView();
   $('#imp').onclick=importView;
   drawList();
+  homeLive();
+}
+function homeLive(){
+  stopLive();
+  const snap=()=>JSON.stringify(cards.map(c=>[c.id,c.name,sz(c),rz(c)]));
+  const tick=async()=>{const b=snap();try{await loadCards()}catch(e){return}if(snap()!==b){drawList();paintCounts()}};
+  liveTimer=setInterval(tick,9000);
+  document.onvisibilitychange=()=>{if(!document.hidden)tick()};
 }
 function drawList(){
   const nq=norm(q);
