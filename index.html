@@ -79,7 +79,7 @@ const MN=['يناير','فبراير','مارس','أبريل','مايو','يون
 const isAdmin=()=>localStorage.getItem('role')==='admin';
 async function loadMe(){try{const uid=(session&&session.user&&session.user.id)||'';if(!uid)return 'staff';const rows=await api('staff?select=display_name,role,active&id=eq.'+uid);const me=rows&&rows[0];if(me){localStorage.setItem('role',me.role);if(me.display_name)localStorage.setItem('op',me.display_name)}else{localStorage.setItem('role','staff')}}catch(e){}return localStorage.getItem('role')||'staff'}
 const op=()=>localStorage.getItem('op')||'';
-const price=n=>n<=4?50:50+(n-4)*25;
+const price=n=>n<=4?50*n:200+(n-4)*25;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const ini=n=>{n=String(n||'').trim();return n?n[0]:'؟'};
@@ -309,7 +309,7 @@ function editView(card){
   app.innerHTML=topbar()+`<h2>${card?'تعديل البطاقة':'بطاقة جديدة'}</h2>
   <label>الاسم</label><input id="nm" value="${card?esc(card.name):''}">
   <label>عدد أفراد الخبز (الرغيف = العدد × 5)</label><select id="bq">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${b===n?'selected':''}>${n}</option>`).join('')}</select>
-  <label>عدد أفراد التموين (50 ج لأربعة أو أقل، و+25 لكل فرد زيادة)</label><select id="rq">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${r===n?'selected':''}>${n}</option>`).join('')}</select>
+  <label>عدد أفراد التموين (50 ج للفرد لحد 4 أفراد، و+25 لكل فرد بعد الرابع)</label><select id="rq">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${r===n?'selected':''}>${n}</option>`).join('')}</select>
   <p class="muted" id="pv"></p>
   <button class="big" id="sv">💾 حفظ</button>
   ${card?'<button class="big danger" id="del">حذف البطاقة</button>':''}`;
