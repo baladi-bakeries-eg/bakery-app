@@ -62,7 +62,7 @@ label{display:block;margin:12px 0 4px;font-weight:600}
 </style>
 </head>
 <body>
-<header><h1>🍞 إدارة المخابز البلدية</h1><button id="syncb" style="display:none"></button><button id="calcb" style="display:none">🧮</button><button id="bell" style="display:none">🔔</button><button id="logout" style="display:none">خروج</button></header>
+<header><h1>🍞 إدارة المخابز البلدية</h1><button id="syncb" style="display:none"></button><button id="setb" style="display:none">⚙️</button><button id="calcb" style="display:none">🧮</button><button id="bell" style="display:none">🔔</button><button id="logout" style="display:none">خروج</button></header>
 <main id="app"></main>
 <div id="toast"></div>
 <script>
@@ -96,6 +96,9 @@ function renderEntry(e){
   else if(e.v==='tally')return tallyView();
   else if(e.v==='feed')return feedView();
   else if(e.v==='calc')return calcView();
+  else if(e.v==='settings')return settingsView();
+  else if(e.v==='help')return helpView();
+  else if(e.v==='pw')return pwView();
   return homeView();
 }
 function backNav(){if(hist.length>1){hist.pop();renderEntry(hist[hist.length-1])}else homeView()}
@@ -126,7 +129,7 @@ async function loadCards(){
 }
 function render(){
   stopLive();
-  $('#logout').style.display=session?'':'none';{const cb=document.getElementById('calcb');if(cb)cb.style.display=session?'':'none'}paintBell();
+  $('#logout').style.display=session?'':'none';{const cb=document.getElementById('calcb');if(cb)cb.style.display=session?'':'none'}{const sb=document.getElementById('setb');if(sb)sb.style.display=session?'':'none'}paintBell();
   if(!session)return loginView();
   loadMe().then(()=>{if(document.getElementById('list'))homeView()});loadEvents();
   homeView();
@@ -178,6 +181,7 @@ function evText(e){
     case 'bread':return e.detail==='today'?`${b} صرف عيش النهارده - ${n}`:`${b} سجّل عيش ${e.detail} - ${n}`;
     case 'bread_undo':return `${b} شال تسجيل عيش ${e.detail==='today'?'النهارده':e.detail} - ${n}`;
     case 'bread_bulk':return `${b} سجّل ${e.detail} يوم عيش - ${n}`;
+    case 'backup':return `${b} عمل نسخة احتياطية`;
     case 'ration':return `${b} صرف تموين - ${n}`;
     case 'ration_undo':return `${b} شال تسجيل التموين - ${n}`;
   }
@@ -210,7 +214,7 @@ function homeView(){
   const counts=[0,1,2,3,4,5,6,7].map(n=>n?cards.filter(c=>sz(c)===n).length:cards.length);
   app.innerHTML=`
   <p class="muted" style="margin:0 0 8px">انت داخِل باسم: <b>${esc(op()||'؟')}</b></p>
-  ${stripHtml()}<input id="q" placeholder="🔍 ابحث بالاسم" value="${esc(q)}" autocomplete="off">
+  ${stripHtml()}${backupHtml()}<input id="q" placeholder="🔍 ابحث بالاسم" value="${esc(q)}" autocomplete="off">
   <div class="sizes">
    <button data-s="0" class="${sizeFilter===0?'on':''}">الكل<small class="cnt">${counts[0]}</small></button>
    ${[1,2,3,4,5,6,7].map(n=>`<button data-s="${n}" class="${sizeFilter===n?'on':''}">${n===1?'فرد':n+' أفراد'}<small class="cnt">${counts[n]}</small></button>`).join('')}
@@ -230,13 +234,13 @@ function homeView(){
   if(ab)ab.onclick=()=>{pushNav({v:'edit'});editView(null)};
   if(ib)ib.onclick=()=>{pushNav({v:'import'});importView()};
   drawList();
-  loadServed();
+  loadServed();loadBackup();
   homeLive();
 }
 function homeLive(){
   stopLive();
   const snap=()=>JSON.stringify(cards.map(c=>[c.id,c.name,sz(c),rz(c)]));
-  const tick=async()=>{const b=snap();try{await loadCards()}catch(e){return}if(snap()!==b){drawList();paintCounts();paintStrip()}loadServed()};
+  const tick=async()=>{const b=snap();try{await loadCards()}catch(e){return}if(snap()!==b){drawList();paintCounts();paintStrip()}loadServed();loadBackup()};
   liveTimer=setInterval(tick,9000);
   document.onvisibilitychange=()=>{if(!document.hidden)tick()};
 }
@@ -344,6 +348,64 @@ function calcView(){
   const conv=()=>{const n=+$('#cp').value;$('#cv').textContent=price(n).toLocaleString('en-US')+' جنيه';$('#ct').textContent=n<=4?`${n} × 50`:`200 + ${n-4} × 25`};
   $('#cp').onchange=conv;conv();draw();
 }
+let lastBackup=undefined;
+async function loadBackup(){if(!session)return;try{const r=await api('events?select=created_at&kind=eq.backup&order=created_at.desc&limit=1');lastBackup=r&&r[0]?Date.parse(r[0].created_at):0;paintBackup()}catch(e){}}
+function backupHtml(){
+  let t,bad=false;
+  if(lastBackup===undefined)t='💾 آخر باك أب: ...';
+  else if(!lastBackup){t='⚠ لسه ما اتعملش باك أب. اعمل واحد دلوقتي';bad=true}
+  else{const d=new Date(lastBackup);const old=Date.now()-lastBackup>24*3600*1000;t=(old?'⚠ ':'💾 ')+'آخر باك أب: '+d.getDate()+'/'+(d.getMonth()+1)+' · '+hm(d.toISOString())+(old?' (عدّى أكتر من يوم، اعمل باك أب)':'');bad=old}
+  return `<div id="bkl" style="border-radius:12px;padding:8px 12px;margin:0 0 10px;font-weight:700;font-size:14px;${bad?'background:#fdecea;color:#b3261e;border:2px solid #b3261e':'background:#e8f5e9;color:#1b5e20'}">${t}</div>`;
+}
+function paintBackup(){const e=$('#bkl');if(e)e.outerHTML=backupHtml()}
+function settingsView(){
+  stopLive();
+  app.innerHTML=topbar()+`<h2>⚙️ الإعدادات</h2>
+  <button class="big" id="s-help">📖 طريقة الاستخدام</button>
+  <button class="big alt" id="s-pw">🔑 تغيير كلمة السر</button>
+  <button class="big alt" id="s-bk">💾 نسخة احتياطية (Excel)</button>
+  <button class="big alt" id="s-out">🚪 خروج</button>
+  <p class="muted" style="text-align:center;margin-top:24px">أنت داخل باسم: <b>${esc(op()||'؟')}</b></p>`;
+  wireTop();
+  $('#s-help').onclick=()=>{pushNav({v:'help'});helpView()};
+  $('#s-pw').onclick=()=>{pushNav({v:'pw'});pwView()};
+  $('#s-bk').onclick=exportAll;
+  $('#s-out').onclick=logout;
+}
+function pwView(){
+  stopLive();
+  app.innerHTML=topbar()+`<h2>🔑 تغيير كلمة السر</h2>
+  <label>كلمة السر الجديدة (8 حروف أو أرقام على الأقل)</label><input id="p1" type="password" autocomplete="new-password">
+  <label>اكتبها تاني</label><input id="p2" type="password" autocomplete="new-password">
+  <button class="big" id="pgo">حفظ كلمة السر</button><p class="muted" id="pmsg"></p>`;
+  wireTop();
+  $('#pgo').onclick=async()=>{
+    const a=$('#p1').value.trim(),b=$('#p2').value.trim();
+    if(a.length<8){$('#pmsg').textContent='كلمة السر لازم تكون 8 على الأقل';return}
+    if(a!==b){$('#pmsg').textContent='الكلمتين مش زي بعض';return}
+    $('#pmsg').textContent='جاري الحفظ...';
+    const put=()=>fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:a})});
+    try{
+      let r=await put();
+      if(r.status===401){await refresh();r=await put()}
+      if(r.ok){$('#p1').value='';$('#p2').value='';$('#pmsg').textContent='✔ اتغيّرت كلمة السر. استخدمها المرة الجاية في الدخول.'}
+      else{$('#pmsg').textContent='مقدرتش أغيّرها. جرب كلمة سر تانية أو ابعت للأستاذ إسلام'}
+    }catch(e){$('#pmsg').textContent='مفيش نت'}
+  };
+}
+function helpView(){
+  stopLive();
+  const sec=(t,steps,note)=>`<div class="item" style="display:block"><b style="font-size:18px">${t}</b><ol style="margin:8px 0 0;padding-inline-start:22px;line-height:1.9">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${note?`<div class="muted" style="margin-top:6px">${note}</div>`:''}</div>`;
+  app.innerHTML=topbar()+`<h2>📖 طريقة الاستخدام</h2>
+  ${sec('1) تضيف بطاقة جديدة',['من الصفحة الرئيسية دوس «➕ بطاقة جديدة».','اكتب الاسم كامل.','اختار عدد أفراد العيش وعدد أفراد التموين.','دوس «💾 حفظ».'],'لو الاسم مسجل قبل كده هتظهر رسالة «البطاقة دي مسجلة قبل كده». موافق = يفتحلك البطاقة الموجودة. إلغاء = لو ده شخص تاني بنفس الاسم، وتحفظه.')}
+  ${sec('2) تصرف يوم عيش أو تموين',['دوس على اسم البطاقة (أو دوّر عليه من البحث).','دوس على رقم اليوم اللي صرفت فيه، هيتلون ويظهر أول حرف من اسمك.','للتموين دوس على سطر «🛒 التموين» في الشهر.','هتلاقي «✔ تم الحفظ» وكل التليفونات بتشوفه.'],'')}
+  ${sec('3) لو غلطت وعايز تلغي',['افتح البطاقة.','دوس تاني على نفس اليوم (أو سطر التموين) والصرف هيتشال.','لو اليوم متسجل باسم حد تاني هيسألك قبل ما تشيله.'],'')}
+  ${sec('4) تعدّل بطاقة أو تمسحها',['افتح البطاقة ودوس «تعديل».','غيّر الاسم أو الأعداد ودوس «حفظ»، أو «حذف البطاقة» ومرتين تأكيد.'],'ده للأدمن بس (الأستاذ إسلام). لو انت موظف ومحتاج تعديل، قوله.')}
+  ${sec('5) باك أب (نسخة احتياطية)',['من الإعدادات ⚙️ دوس «💾 نسخة احتياطية».','اختار واتساب أو التنزيلات واحفظ الملف.','الشريط الأخضر في الصفحة الرئيسية بيقولك آخر باك أب. لو بقى أحمر يبقى عدّى أكتر من يوم.'],'مهم: الباك أب بيحمي كل البيانات لو حصل أي مشكلة. اعمله كل يوم.')}
+  ${sec('6) تدخل وتغيّر كلمة السر',['افتح التطبيق، اختار اسمك من القايمة.','اكتب كلمة السر ودوس «دخول».','لتغيير الكلمة: ⚙️ الإعدادات ثم «🔑 تغيير كلمة السر».','لو نسيتها كلّم الأستاذ إسلام.'],'')}
+  <div style="text-align:center;margin:26px 0 12px;color:#6b5a45;line-height:1.9">إعداد الأستاذ إسلام محمود حسين الغرباوي<br><a href="tel:01080536134" dir="ltr" style="color:#8a4b12;font-weight:700">01080536134</a></div>`;
+  wireTop();
+}
 function goOpen(id){hist[hist.length-1]={v:'card',id};cardView(id)}
 function topbar(){return `<div class="topbar"><button class="back" id="bk">→ رجوع</button><button class="home" id="hm">🏠 الرئيسية</button></div>`}
 function wireTop(){
@@ -399,6 +461,7 @@ async function exportAll(){
     const bytes=makeXlsx([{name:'البطاقات',rows:s1},{name:'الخبز',rows:s2},{name:'التموين',rows:s3},{name:'الملاحظات',rows:s4}]);
     const name='نسخة-المخبز-'+new Date().toISOString().slice(0,10)+'.xlsx';
     const how=await saveFile(bytes,name,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    if(how==='share'||how==='download'){await logEvent('backup','','');loadBackup()}
     if(how==='fail')toast('مش قادر ينزّل الملف، افتح التطبيق في كروم وجرب');
     else if(how!=='cancel')toast(how==='share'?'اختار واتساب أو التنزيلات ✔':'الملف نزل في مجلد التنزيلات ✔');
   }catch(e){toast('فشلت النسخة، جرب تاني')}
@@ -672,6 +735,7 @@ render();if(session){syncCards();loadEvents()}
 setInterval(()=>{if(session&&!document.hidden)loadEvents()},10000);
 {const bl=document.getElementById('bell');if(bl)bl.onclick=()=>{pushNav({v:'feed'});feedView()}}
 {const cb=document.getElementById('calcb');if(cb)cb.onclick=()=>{if(!session)return;pushNav({v:'calc'});calcView()}}
+{const sb=document.getElementById('setb');if(sb)sb.onclick=()=>{if(!session)return;pushNav({v:'settings'});settingsView()}}
 if(session&&session.expires_at&&session.expires_at*1000<Date.now()+120000)refresh().catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&!liveTimer)syncCards()});
 
