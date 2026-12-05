@@ -55,6 +55,9 @@ label{display:block;margin:12px 0 4px;font-weight:600}
 .mini.on{background:#8a4b12;color:#fff;border-color:#8a4b12}
 .d.sel{outline:3px dashed #8a4b12}
 .saved{margin-top:10px;background:#e7f3e8;color:#1b5e20;border-radius:12px;padding:12px;font-weight:700;text-align:center;font-size:17px}
+.stmt-t{width:100%;border-collapse:collapse;margin-top:8px}
+.stmt-t th,.stmt-t td{border:1px solid #d9c3a0;padding:6px;font-size:14px;text-align:right}
+@media print{header,.topbar,.noprint,#toast{display:none!important}body{background:#fff;font-size:14px}main{padding:0;max-width:none}.stmt-t th,.stmt-t td{border:1px solid #888;padding:4px 6px;font-size:12px}.stmt h2{font-size:18px}}
 .back{background:none;border:0;color:#8a4b12;font:inherit;font-weight:700;padding:8px 0}
 </style>
 </head>
@@ -87,6 +90,7 @@ function pushNav(e){hist.push(e);try{history.pushState({n:hist.length},'')}catch
 function renderEntry(e){
   if(e.v==='card'){const c=cards.find(x=>x.id===e.id);if(c)return cardView(e.id);}
   else if(e.v==='edit'){const c=e.id?cards.find(x=>x.id===e.id):null;return editView(c||null);}
+  else if(e.v==='stmt')return stmtView(e.id);
   else if(e.v==='import')return importView();
   return homeView();
 }
@@ -163,7 +167,7 @@ function homeView(){
   <div id="list"></div>
   <button class="big" id="add">➕ بطاقة جديدة</button>
   <button class="big alt" id="imp">📋 إضافة عدة بطايق مرة واحدة</button>
-  <button class="big alt" id="exp">💾 نسخة احتياطية (تنزيل ملف)</button>`;
+  <button class="big alt" id="exp">💾 نسخة احتياطية (Excel)</button>`;
   $('#exp').onclick=exportAll;
   $('#q').oninput=e=>{q=e.target.value;drawList()};
   document.querySelectorAll('.sizes button').forEach(b=>b.onclick=()=>{sizeFilter=+b.dataset.s;homeView()});
@@ -225,13 +229,39 @@ function editView(card){
   };
 }
 async function exportAll(){
-  toast('جاري تجهيز النسخة...');
+  toast('جاري تجهيز ملف الإكسل...');
   try{
-    const pull=async t=>{let a=[],f=0;for(;;){const p=await api(t+'?select=*&order=card_id&limit=1000&offset='+f);a=a.concat(p);if(p.length<1000)break;f+=1000}return a};
-    const data={exported_at:new Date().toISOString(),cards:await pull('cards'),bread_days:await pull('bread_days'),ration_months:await pull('ration_months'),card_notes:await pull('card_notes').catch(()=>[])};
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-    a.download='bakery-backup-'+data.exported_at.slice(0,10)+'.json';a.click();toast('اتنزلت ✔');
-  }catch(e){toast('فشلت النسخة')}
+    const pull=async t=>{let a=[],f=0;for(;;){const p=await api(t+'?select=*&limit=1000&offset='+f);a=a.concat(p);if(p.length<1000)break;f+=1000}return a};
+    const cs=await pull('cards'),bd=await pull('bread_days'),rm=await pull('ration_months'),nt=await pull('card_notes').catch(()=>[]);
+    const nm={};cs.forEach(c=>nm[c.id]=c.name);
+    const byName=(a,b)=>String(nm[a.card_id]||'').localeCompare(String(nm[b.card_id]||''),'ar');
+    bd.sort((a,b)=>byName(a,b)||(a.year-b.year)||(a.month-b.month)||(a.day-b.day));
+    rm.sort((a,b)=>byName(a,b)||(a.year-b.year)||(a.month-b.month));
+    const s1=[['الاسم','أفراد الخبز','أفراد التموين','الرغيف في اليوم','التموين بالجنيه']].concat(cs.map(c=>[c.name,c.bread_n||c.size,c.ration_n||c.size,(c.bread_n||c.size)*5,price(c.ration_n||c.size)]));
+    const s2=[['الاسم','السنة','الشهر','اليوم','التاريخ','الوقت','مين صرف']].concat(bd.map(r=>[nm[r.card_id]||'',r.year,r.month,r.day,r.taken_at?dstr(r.taken_at):('01/'+String(r.month).padStart(2,'0')+'/'+r.year),tstr(r.taken_at),r.by_name||'']));
+    const s3=[['الاسم','السنة','الشهر','الوقت','مين صرف']].concat(rm.map(r=>[nm[r.card_id]||'',r.year,r.month,tstr(r.taken_at),r.by_name||'']));
+    const s4=[['الاسم','التاريخ','مين كتب','الملاحظة']].concat(nt.map(r=>[nm[r.card_id]||'',dstr(r.created_at),r.by_name||'',r.note]));
+    const bytes=makeXlsx([{name:'البطاقات',rows:s1},{name:'الخبز',rows:s2},{name:'التموين',rows:s3},{name:'الملاحظات',rows:s4}]);
+    const name='نسخة-المخبز-'+new Date().toISOString().slice(0,10)+'.xlsx';
+    const how=await saveFile(bytes,name,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    if(how==='fail')toast('مش قادر ينزّل الملف، افتح التطبيق في كروم وجرب');
+    else if(how!=='cancel')toast(how==='share'?'اختار واتساب أو التنزيلات ✔':'الملف نزل في مجلد التنزيلات ✔');
+  }catch(e){toast('فشلت النسخة، جرب تاني')}
+}
+async function cardXlsx(id){
+  const card=cards.find(c=>c.id===id);if(!card)return;
+  const [bd,rm,nt]=await Promise.all([
+    api(`bread_days?select=year,month,day,by_name,taken_at&card_id=eq.${id}&order=year,month,day&limit=5000`),
+    api(`ration_months?select=year,month,by_name,taken_at&card_id=eq.${id}&order=year,month`),
+    api(`card_notes?select=note,by_name,created_at&card_id=eq.${id}&order=created_at&limit=500`).catch(()=>[])]);
+  const s2=[['التاريخ','اليوم','الوقت','مين صرف']].concat(bd.map(r=>{const t=r.taken_at||new Date(r.year,r.month-1,r.day);return [dstr(t),WD[new Date(t).getDay()],tstr(t),r.by_name||'']}));
+  const s3=[['السنة','الشهر','الوقت','مين صرف']].concat(rm.map(r=>[r.year,r.month,tstr(r.taken_at),r.by_name||'']));
+  const s4=[['التاريخ','مين كتب','الملاحظة']].concat(nt.map(r=>[dstr(r.created_at),r.by_name||'',r.note]));
+  const s1=[['الاسم','أفراد الخبز','أفراد التموين','الرغيف في اليوم','التموين بالجنيه'],[card.name,sz(card),rz(card),sz(card)*5,price(rz(card))]];
+  const bytes=makeXlsx([{name:'الكشف',rows:s2},{name:'التموين',rows:s3},{name:'الملاحظات',rows:s4},{name:'البطاقة',rows:s1}]);
+  const how=await saveFile(bytes,'كشف-'+card.name.slice(0,20)+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  if(how==='fail')toast('مش قادر ينزّل الملف');
+  else if(how!=='cancel')toast(how==='share'?'اختار واتساب أو التنزيلات ✔':'الملف نزل ✔');
 }
 function importView(){
   stopLive();
@@ -257,6 +287,39 @@ function importView(){
       await loadCards();toast('اتضافت '+rows.length+' ✔');goHome();
     }catch(e){toast('فشل الإضافة')}
   };
+}
+async function stmtView(id){
+  stopLive();
+  const card=cards.find(c=>c.id===id);if(!card)return homeView();
+  app.innerHTML='<p class="muted">جاري تجهيز الكشف...</p>';
+  let bd,rm,nt;
+  try{
+    [bd,rm,nt]=await Promise.all([
+      api(`bread_days?select=year,month,day,by_name,taken_at&card_id=eq.${id}&order=year,month,day&limit=5000`),
+      api(`ration_months?select=year,month,by_name,taken_at&card_id=eq.${id}&order=year,month`),
+      api(`card_notes?select=note,by_name,created_at&card_id=eq.${id}&order=created_at&limit=500`).catch(()=>[])]);
+  }catch(e){app.innerHTML=topbar()+'<p>مفيش نت أو حصلت مشكلة</p>';wireTop();return}
+  const rows=bd.slice().sort((a,b)=>(b.year-a.year)||(b.month-a.month)||(b.day-a.day));
+  const byWho={};rows.forEach(r=>{const k=r.by_name||'؟';byWho[k]=(byWho[k]||0)+1});
+  app.innerHTML=topbar()+`
+  <div class="noprint" style="display:flex;gap:8px;margin-bottom:10px">
+    <button class="big" id="pr" style="margin:0">🖨 طباعة / حفظ PDF</button>
+    <button class="big alt" id="xl" style="margin:0">📤 مشاركة Excel</button>
+  </div>
+  <div class="stmt">
+    <h2 style="margin:0 0 4px">كشف حساب: ${esc(card.name)}</h2>
+    <div class="muted">الخبز ${sz(card)*5} رغيف في اليوم (${sz(card)} أفراد) · التموين ${price(rz(card))} ج في الشهر (${rz(card)} أفراد)</div>
+    <div class="muted">عدد أيام الخبز المسجلة: <b>${rows.length}</b> · ${Object.entries(byWho).map(([n,c])=>esc(n)+' '+c).join(' · ')||'—'}</div>
+    <div class="muted">اتطبع في ${dstr(new Date())} · ${tstr(new Date())}</div>
+    <table class="stmt-t"><thead><tr><th>#</th><th>التاريخ</th><th>اليوم</th><th>الوقت</th><th>مين صرف</th></tr></thead><tbody>
+    ${rows.map((r,i)=>{const t=r.taken_at||new Date(r.year,r.month-1,r.day);return `<tr><td>${i+1}</td><td>${dstr(t)}</td><td>${WD[new Date(t).getDay()]}</td><td>${tstr(t)||'—'}</td><td>${esc(r.by_name||'—')}</td></tr>`}).join('')||'<tr><td colspan="5">مفيش أيام مسجلة</td></tr>'}
+    </tbody></table>
+    ${rm.length?`<h3 style="margin:14px 0 4px">التموين</h3><table class="stmt-t"><thead><tr><th>السنة</th><th>الشهر</th><th>الوقت</th><th>مين صرف</th></tr></thead><tbody>${rm.slice().sort((a,b)=>(b.year-a.year)||(b.month-a.month)).map(r=>`<tr><td>${r.year}</td><td>${MN[r.month-1]}</td><td>${tstr(r.taken_at)||'—'}</td><td>${esc(r.by_name||'—')}</td></tr>`).join('')}</tbody></table>`:''}
+    ${nt.length?`<h3 style="margin:14px 0 4px">ملاحظات</h3>${nt.map(x=>`<div class="note"><div class="nb">${esc(x.by_name||'؟')} · ${dstr(x.created_at)}</div><div>${esc(x.note)}</div></div>`).join('')}`:''}
+  </div>`;
+  wireTop();
+  $('#pr').onclick=()=>window.print();
+  $('#xl').onclick=()=>cardXlsx(id).catch(()=>toast('فشل التجهيز'));
 }
 async function cardView(id,justSaved){
   stopLive();
@@ -308,7 +371,7 @@ async function cardView(id,justSaved){
     <div class="card-head"><h2>${esc(card.name)}</h2>
       <div class="muted">الخبز ${sz(card)*5} رغيف في اليوم (${sz(card)} أفراد) · التموين ${price(rz(card))} ج في الشهر (${rz(card)} أفراد)</div>
       ${td?`<div class="served">✔ النهاردة اتصرف · <b>${esc(td.n||'؟')}</b>${td.t?' · '+hm(td.t):''}</div>`:''}
-      <div class="row" style="margin-top:10px"><button class="big alt" id="ed" style="margin:0">تعديل</button>
+      <div class="row" style="margin-top:10px"><button class="big alt" id="ed" style="margin:0">تعديل</button><button class="big alt" id="st" style="margin:0">📄 كشف حساب</button>
       <div style="display:flex;gap:6px"><button class="big alt" id="py" style="margin:0">‹</button><div style="align-self:center;font-weight:700;min-width:54px;text-align:center">${year}</div><button class="big alt" id="ny" style="margin:0">›</button></div></div></div>
     ${MN.map((n,i)=>{const m=i+1,taken=[...days.keys()].filter(k=>k.startsWith(m+'-')).length,cur=year===now.getFullYear()&&m===now.getMonth()+1;
       return `<div class="month"><div class="mh ${cur?'cur':''}" data-m="${m}"><span>${n}</span><span>${taken?taken+' يوم':''} ${rat.has(m)?'· 🛒':''} ${open.has(m)?'▲':'▼'}</span></div>
@@ -329,6 +392,7 @@ async function cardView(id,justSaved){
       <button class="big" id="ns">إضافة ملاحظة</button></div>`;
     wireTop();
     $('#ed').onclick=()=>{pushNav({v:'edit',id:card.id});editView(card)};
+    $('#st').onclick=()=>{pushNav({v:'stmt',id:card.id});stmtView(card.id)};
     $('#py').onclick=async()=>{year--;rangeMonth=null;rangeStart=null;await load();draw()};
     $('#ny').onclick=async()=>{year++;rangeMonth=null;rangeStart=null;await load();draw()};
     $('#ns').onclick=async()=>{
@@ -375,6 +439,77 @@ async function cardView(id,justSaved){
   liveTimer=setInterval(tick,7000);
   document.onvisibilitychange=()=>{if(!document.hidden)tick()};
 }
+
+/* ===== Excel (xlsx) بدون مكتبات خارجية ===== */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nb=enc.encode(f.name),d=f.data,crc=crc32(d),n=d.length;
+    const lh=new Uint8Array(30+nb.length),lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0,true);
+    lv.setUint32(14,crc,true);lv.setUint32(18,n,true);lv.setUint32(22,n,true);lv.setUint16(26,nb.length,true);lv.setUint16(28,0,true);
+    lh.set(nb,30);parts.push(lh,d);
+    const cd=new Uint8Array(46+nb.length),cv=new DataView(cd.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,n,true);cv.setUint32(24,n,true);cv.setUint16(28,nb.length,true);cv.setUint32(42,off,true);
+    cd.set(nb,46);cen.push(cd);off+=lh.length+n;
+  }
+  const cs=cen.reduce((a,b)=>a+b.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cs,true);ev.setUint32(16,off,true);
+  const all=parts.concat(cen,[end]);const total=all.reduce((a,b)=>a+b.length,0),out=new Uint8Array(total);let p=0;
+  for(const a of all){out.set(a,p);p+=a.length}
+  return out;
+}
+const xesc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const colName=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+function sheetXml(rows){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetData>';
+  rows.forEach((r,ri)=>{
+    x+='<row r="'+(ri+1)+'">';
+    r.forEach((v,ci)=>{
+      const ref=colName(ci)+(ri+1);
+      if(typeof v==='number'&&isFinite(v))x+='<c r="'+ref+'"><v>'+v+'</v></c>';
+      else x+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xesc(v)+'</t></is></c>';
+    });
+    x+='</row>';
+  });
+  return x+'</sheetData></worksheet>';
+}
+function makeXlsx(sheets){
+  const enc=new TextEncoder(),files=[];
+  const ct=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'];
+  sheets.forEach((s,i)=>ct.push('<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'));
+  ct.push('</Types>');
+  files.push({name:'[Content_Types].xml',data:enc.encode(ct.join(''))});
+  files.push({name:'_rels/.rels',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')});
+  files.push({name:'xl/workbook.xml',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xesc(s.name).slice(0,28)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>')});
+  files.push({name:'xl/_rels/workbook.xml.rels',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>')});
+  sheets.forEach((s,i)=>files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:enc.encode(sheetXml(s.rows))}));
+  return zipStore(files);
+}
+const dstr=t=>{if(!t)return'';const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const tstr=t=>{if(!t)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+async function saveFile(bytes,name,mime){
+  const blob=new Blob([bytes],{type:mime});
+  let shared=false;
+  try{
+    if(navigator.canShare){
+      const file=new File([blob],name,{type:mime});
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});shared=true;return 'share'}
+    }
+  }catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';a.style.display='none';
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{try{a.remove();URL.revokeObjectURL(url)}catch(_){}},6000);
+    return 'download';
+  }catch(e){return 'fail'}
+}
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 render();if(session)syncCards();
 if(session&&session.expires_at&&session.expires_at*1000<Date.now()+120000)refresh().catch(()=>{});
