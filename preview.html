@@ -734,7 +734,8 @@ async function cardView(id,justSaved){
         if(was)await api(`bread_days?card_id=eq.${id}&year=eq.${year}&month=eq.${m}&day=eq.${d}&voided_at=is.null`,{method:'PATCH',body:JSON.stringify({voided_at:new Date().toISOString(),voided_by:myUid()})});
         else if(vk)await api(`bread_days?card_id=eq.${id}&year=eq.${year}&month=eq.${m}&day=eq.${d}&voided_at=not.is.null`,{method:'PATCH',body:JSON.stringify({voided_at:null,voided_by:null})});
         else await api('bread_days?on_conflict=card_id,year,month,day',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({card_id:id,year,month:m,day:d,by_name:op()})});
-        toast(was?'اتشال':'اتسجل ✔ '+d+' '+MN[m-1]+' · '+op());
+        toast(was?'اتشال - تقدر ترجّعه من تحت':'اتسجل ✔ '+d+' '+MN[m-1]+' · '+op());
+        if(was){await load();draw()}
         {const nw=new Date(),isT=year===nw.getFullYear()&&m===nw.getMonth()+1&&d===nw.getDate();logEvent(was?'bread_undo':(vk?'bread_restore':'bread'),card.name,isT?'today':d+'/'+m);loadServed();if(!was&&isT)dupWarn(card)}
       }catch(er){was?days.set(k,{n:'',t:null}):days.delete(k);draw();toast('فشل الحفظ، جرب تاني')}
     });
@@ -744,7 +745,8 @@ async function cardView(id,justSaved){
         if(was)await api(`ration_months?card_id=eq.${id}&year=eq.${year}&month=eq.${m}&voided_at=is.null`,{method:'PATCH',body:JSON.stringify({voided_at:new Date().toISOString(),voided_by:myUid()})});
         else if(vr)await api(`ration_months?card_id=eq.${id}&year=eq.${year}&month=eq.${m}&voided_at=not.is.null`,{method:'PATCH',body:JSON.stringify({voided_at:null,voided_by:null})});
         else await api('ration_months?on_conflict=card_id,year,month',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({card_id:id,year,month:m,by_name:op()})});
-        toast(was?'اتشال':'اتسجل ✔ التموين · '+op());
+        toast(was?'اتشال - تقدر ترجّعه من تحت':'اتسجل ✔ التموين · '+op());
+        if(was){await load();draw()}
         logEvent(was?'ration_undo':(vr?'ration_restore':'ration'),card.name,String(m));
       }catch(er){was?rat.set(m,''):rat.delete(m);draw();toast('فشل الحفظ، جرب تاني')}
     });
