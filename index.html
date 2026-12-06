@@ -101,6 +101,7 @@ function renderEntry(e){
   else if(e.v==='settings')return settingsView();
   else if(e.v==='help')return helpView();
   else if(e.v==='pw')return pwView();
+  else if(e.v==='audit')return auditView();
   return homeView();
 }
 function backNav(){if(hist.length>1){hist.pop();renderEntry(hist[hist.length-1])}else homeView()}
@@ -360,18 +361,42 @@ function backupHtml(){
   return `<div id="bkl" style="border-radius:12px;padding:8px 12px;margin:0 0 10px;font-weight:700;font-size:14px;${bad?'background:#fdecea;color:#b3261e;border:2px solid #b3261e':'background:#e8f5e9;color:#1b5e20'}">${t}</div>`;
 }
 function paintBackup(){const e=$('#bkl');if(e)e.outerHTML=backupHtml()}
+const audTbl={bread_days:'عيش',ration_months:'تموين',cards:'بطاقة',card_notes:'ملاحظة'};
+const audAct={insert:'زوّد',update:'عدّل',delete:'مسح'};
+function audInfo(r){
+  const d=r.detail||{},o=d.old||d;
+  if(r.tbl==='bread_days')return o.day?o.day+'/'+o.month:'';
+  if(r.tbl==='ration_months')return o.month?'شهر '+o.month:'';
+  if(r.tbl==='card_notes')return String(o.note||'').slice(0,40);
+  return '';
+}
+async function auditView(){
+  stopLive();
+  app.innerHTML=topbar()+`<h2>📜 سجل التغييرات</h2>
+  <p class="muted" style="margin:0 0 10px">كل حركة بتتسجل من السيرفر نفسه: مين عملها بحسابه، وإمتى. محدش يقدر يعدّل السجل أو يمسحه، وده بيظهر للأدمن بس.</p>
+  <div id="audl"><p class="muted">جاري التحميل...</p></div>`;
+  wireTop();
+  try{
+    const rows=await api('audit_log?select=at,actor_name,action,tbl,card_name,detail&order=at.desc&limit=150');
+    const el=$('#audl');if(!el)return;
+    el.innerHTML=rows&&rows.length?rows.map(r=>{const d=new Date(r.at);const inf=audInfo(r);
+      return `<div class="item" style="display:block"><div><b>${esc(r.actor_name||'غير معروف')}</b> ${audAct[r.action]||r.action} ${audTbl[r.tbl]||r.tbl}${inf?' '+esc(inf):''}${r.card_name?' - '+esc(r.card_name):''}</div><div class="muted" style="font-size:12px">${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} · ${hm(r.at)}</div></div>`}).join(''):'<p class="muted">مفيش حركات لسه</p>';
+  }catch(e){const el=$('#audl');if(el)el.innerHTML='<p class="muted">مقدرتش أقرأ السجل. جرب تاني.</p>'}
+}
 function settingsView(){
   stopLive();
   app.innerHTML=topbar()+`<h2>⚙️ الإعدادات</h2>
   <button class="big" id="s-help">📖 طريقة الاستخدام</button>
   <button class="big alt" id="s-pw">🔑 تغيير كلمة السر</button>
   <button class="big alt" id="s-bk">💾 نسخة احتياطية (Excel)</button>
+  ${isAdmin()?'<button class="big alt" id="s-audit">📜 سجل التغييرات</button>':''}
   <button class="big alt" id="s-out">🚪 خروج</button>
   <p class="muted" style="text-align:center;margin-top:24px">أنت داخل باسم: <b>${esc(op()||'؟')}</b></p>`;
   wireTop();
   $('#s-help').onclick=()=>{pushNav({v:'help'});helpView()};
   $('#s-pw').onclick=()=>{pushNav({v:'pw'});pwView()};
   $('#s-bk').onclick=exportAll;
+  const ab=$('#s-audit');if(ab)ab.onclick=()=>{pushNav({v:'audit'});auditView()};
   $('#s-out').onclick=logout;
 }
 function pwView(){
