@@ -125,7 +125,7 @@ $('#logout').onclick=logout;
 async function loadCards(){
   let all=[],from=0;
   for(;;){
-    const part=await api('cards?select=id,name,size,bread_n,ration_n&order=name&limit=1000&offset='+from);
+    const part=await api('cards?select=id,name,size,bread_n,ration_n,phone&order=name&limit=1000&offset='+from);
     all=all.concat(part);if(part.length<1000)break;from+=1000;
   }
   cards=all.map(c=>({...c,n:norm(c.name)}));
